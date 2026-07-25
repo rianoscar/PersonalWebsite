@@ -25,7 +25,7 @@ Project folders:
 7. `07-virtual-aquarium`
 8. `08-virtual-training-v2`
 9. `09-virtual-tour-spbu-pertamina`
-10. `10-wirosableg-vr-experience`
+10. `10-wirosableng-vr-experience`
 11. `11-fire-safety-vr-experience`
 12. `12-vtuber-vr-research`
 13. `13-zombike`

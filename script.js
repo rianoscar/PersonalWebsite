@@ -33,6 +33,16 @@ const existingProjects = [
       "Editor Scripting",
       "Local Database",
     ],
+    videos: [
+      {
+        id: "pAxBQy80_Ps",
+        title: "Virtual Training V.1 Desktop video",
+      },
+      {
+        id: "d7Gqz_1mew8",
+        title: "Virtual Training V.1 VR video",
+      },
+    ],
   },
   {
     title: "Cosmize",
@@ -69,6 +79,10 @@ const existingProjects = [
       "Asset Bundles",
       "Web / Mobile",
     ],
+    video: {
+      id: "ccNp1kNAxFI",
+      title: "Cosmize project video",
+    },
   },
   {
     title: "Ransverse",
@@ -102,6 +116,16 @@ const existingProjects = [
       "Avatar Customization",
       "Voice Chat",
       "API Integration",
+    ],
+    videos: [
+      {
+        id: "AeMYw2UgTvc",
+        title: "Ransverse Experience video",
+      },
+      {
+        id: "h49emXy3Q3E",
+        title: "Ransverse Creator video",
+      },
     ],
   },
   {
@@ -266,6 +290,16 @@ const virtualTrainingV2 = {
     "Interaction Design",
     "Simulation Systems",
   ],
+  videos: [
+    {
+      id: "nSzjHEmjj9I",
+      title: "Virtual Training V.2 Desktop video",
+    },
+    {
+      id: "HwKneGfvOsc",
+      title: "Virtual Training V.2 VR video",
+    },
+  ],
 };
 
 const virtualTourSpbu = {
@@ -298,18 +332,22 @@ const virtualTourSpbu = {
     "Google Workspace",
     "Google Maps",
   ],
+  video: {
+    id: "HRvGNYswmKk",
+    title: "SPBU Virtual Tour video",
+  },
 };
 
-const wirosablegVrExperience = {
-  title: "WiroSableg VR Experience",
+const wirosablengVrExperience = {
+  title: "WiroSableng VR Experience",
   type: "Virtual Reality",
-  image: "assets/projects/10-wirosableg-vr-experience/WiroSableng-1.webp",
+  image: "assets/projects/10-wirosableng-vr-experience/WiroSableng-1.webp",
   images: [
-    "assets/projects/10-wirosableg-vr-experience/WiroSableng-1.webp",
-    "assets/projects/10-wirosableg-vr-experience/WiroSableng-2.webp",
-    "assets/projects/10-wirosableg-vr-experience/WiroSableng-3.webp",
+    "assets/projects/10-wirosableng-vr-experience/WiroSableng-1.webp",
+    "assets/projects/10-wirosableng-vr-experience/WiroSableng-2.webp",
+    "assets/projects/10-wirosableng-vr-experience/WiroSableng-3.webp",
   ],
-  alt: "WiroSableg VR Experience project preview",
+  alt: "WiroSableng VR Experience project preview",
   role: "Unity Developer",
   description:
     "An immersive VR experience designed to promote the movie Wiro Sableng. Users can step into the role of the legendary martial artist and practice iconic moves from the film, supported by realistic physics and motion tracking that make the experience feel responsive and physical.",
@@ -461,7 +499,7 @@ const projects = [
   existingProjects[3],
   existingProjects[4],
   virtualAquarium,
-  wirosablegVrExperience,
+  wirosablengVrExperience,
   fireSafetyVrExperience,
   vtuberVrResearch,
   zombike,
@@ -530,16 +568,13 @@ function setProjectPage(page, selectFirstProject = true) {
 }
 
 function getProjectMedia(project) {
-  const videoItems = project.video
-    ? [
-        {
-          type: "video",
-          id: project.video.id,
-          title: project.video.title,
-          thumbnail: `https://img.youtube.com/vi/${project.video.id}/hqdefault.jpg`,
-        },
-      ]
-    : [];
+  const projectVideos = project.videos || (project.video ? [project.video] : []);
+  const videoItems = projectVideos.map((video) => ({
+    type: "video",
+    id: video.id,
+    title: video.title,
+    thumbnail: `https://img.youtube.com/vi/${video.id}/hqdefault.jpg`,
+  }));
 
   return [
     ...videoItems,
