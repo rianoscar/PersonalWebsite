@@ -466,27 +466,6 @@ h3 {
   height: 100vh;
 }
 
-/* ---- The list opens through the aperture ---------------------------------
-   Once the room owns the screen, the work arrives through the same visor
-   shape that just swallowed it: a rounded aperture widening from the centre.
-   One gesture rather than two effects.
-
-   The clip lives on the list itself, never on .work-index. clip-path makes an
-   element the containing block for fixed descendants, and putting it on a
-   shared ancestor would trap the canvas exactly like the transform did. */
-
-.project-index-layout {
-  --aperture: calc(1 - var(--scene-list, 1));
-  clip-path: inset(
-    calc(var(--aperture) * 30%) calc(var(--aperture) * 42%)
-    round calc(var(--aperture) * 150px)
-  );
-}
-
-/* The pagination is left to motion.js's own reveal. Driving its opacity from
-   here as well would lose to that animation anyway, and it already fades in at
-   about the moment the aperture finishes opening. */
-
 @media (prefers-reduced-motion: reduce) {
   .hero-visual img,
   .hero-photo canvas,
@@ -498,11 +477,6 @@ h3 {
 
   .hero-photo canvas {
     display: none;
-  }
-
-  /* No sequence plays, so nothing should arrive through an aperture. */
-  .project-index-layout {
-    clip-path: none;
   }
 }
 

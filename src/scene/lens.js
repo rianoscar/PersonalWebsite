@@ -70,6 +70,7 @@ const fragmentShader = /* glsl */ `
   uniform float uOpen;
   uniform float uReveal;
   uniform float uDim;
+  uniform float uFade;
 
   varying vec2 vUv;
 
@@ -122,7 +123,7 @@ const fragmentShader = /* glsl */ `
     // normal light-on-dark type instead of inverting.
     colour *= 1.0 - uDim * 0.76;
 
-    gl_FragColor = vec4(colour, alpha);
+    gl_FragColor = vec4(colour, alpha * uFade);
   }
 `;
 
@@ -150,6 +151,7 @@ export function createLens(renderer) {
       uOpen: { value: 0 },
       uReveal: { value: 0 },
       uDim: { value: 0 },
+      uFade: { value: 0 },
     },
   });
 
@@ -176,10 +178,11 @@ export function createLens(renderer) {
       return geometry;
     },
 
-    setBeats({ reveal, open, dim }) {
+    setBeats({ reveal, open, dim, fade }) {
       material.uniforms.uReveal.value = reveal;
       material.uniforms.uOpen.value = open;
       material.uniforms.uDim.value = dim;
+      material.uniforms.uFade.value = fade;
     },
 
     render(worldScene, worldCamera) {

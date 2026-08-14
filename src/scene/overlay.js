@@ -137,12 +137,12 @@ export function createOverlay(host, { variant = "visor" } = {}) {
       }
     },
 
-    setBeats({ reveal, open }) {
+    setBeats({ reveal, open, fade }) {
       // The frame has no business being on screen once the window has grown
-      // past it, so it fades out well before the expansion finishes. Before
-      // that it is the only thing on screen, so it holds at full strength.
-      const fade = Math.max(0, 1 - open * 2.2);
-      svg.style.opacity = String(fade);
+      // past it, so it goes well before the expansion finishes. On the way back
+      // out the same rule brings it returning around the shrinking window,
+      // which is most of what makes leaving read as taking the headset off.
+      svg.style.opacity = String(Math.max(0, 1 - open * 2.2) * fade);
       // The rim brightens as the room lights up behind it.
       svg.style.setProperty("--rim-strength", (0.55 + reveal * 0.45).toFixed(3));
     },
