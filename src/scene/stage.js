@@ -135,7 +135,14 @@ export async function createStage(host, capability) {
       // Meaningless while presenting, and writing to it would fight the
       // headset for control of the frame.
       if (renderer.xr.isPresenting) return;
-      onScreen = beats.fade > 0.001 && beats.progress > 0.001;
+      const nowOnScreen = beats.fade > 0.001 && beats.progress > 0.001;
+      // Skipping the render leaves the last frame in the buffer, so wipe it
+      // once on the way out rather than freezing the room on screen.
+      if (onScreen && !nowOnScreen) {
+        renderer.setRenderTarget(null);
+        renderer.clear();
+      }
+      onScreen = nowOnScreen;
       lens.setBeats(beats);
       overlay.setBeats(beats);
     },

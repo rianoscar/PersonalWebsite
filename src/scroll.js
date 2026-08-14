@@ -30,6 +30,10 @@ import Lenis from "lenis";
 // range. The guard below is a belt to that, not the mechanism.
 
 const ENTRY = {
+  // The visor is fixed to the viewport, so it must not arrive until the opener
+  // genuinely owns the screen -- otherwise the line art hangs over the tail of
+  // the About section, which is exactly where it was being noticed.
+  appear: [0.0, 0.08],
   reveal: [0.12, 0.46], // the room lights up inside the waiting visor
   open: [0.46, 0.84], // the visor grows until it owns the screen
   dim: [0.8, 1.0], // it settles back to a backdrop
@@ -42,7 +46,7 @@ const EXIT = {
   fade: [0.76, 1.0], // the visor itself leaves
 };
 
-const ENTRY_FROM = 0.85; // opener top, as a fraction of viewport height
+const ENTRY_FROM = 0.12; // opener top, as a fraction of viewport height
 const ENTRY_TO = 1.0; // opener bottom reaching the fold
 const EXIT_FROM = 1.85; // section bottom, as a fraction of viewport height
 const EXIT_TO = 1.0; // section bottom reaching the fold
@@ -127,7 +131,7 @@ export function createScroll({ reducedMotion }) {
       );
 
     const open = ramp(entry, ENTRY.open) * (1 - ramp(exit, EXIT.contract));
-    const fade = 1 - ramp(exit, EXIT.fade);
+    const fade = ramp(entry, ENTRY.appear) * (1 - ramp(exit, EXIT.fade));
 
     return {
       progress: entry,
