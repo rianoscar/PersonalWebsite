@@ -20,27 +20,41 @@ import Lenis from "lenis";
 // The empty beat is the point of the whole sequence. Without it the visitor
 // only ever sees something get bigger; with it they see a shape, wonder what
 // is inside, and then find out.
+// One journey, not two. Entering and leaving used to hang off separate
+// anchors -- the opener's top for one, the section's bottom for the other --
+// and on a section this short they overlapped: the exit began pulling the
+// window closed while the entry was still opening it, so it peaked at three
+// quarters and never filled the screen.
+//
+// Now every beat is a slice of a single 0..1 trip through the work section,
+// which makes the order true by construction and lets the whole thing adapt to
+// however tall the section happens to be.
+//
+//   0.00 - 0.06  the visor waits, dark and empty
+//   0.06 - 0.18  the room lights up inside it
+//   0.18 - 0.32  the visor grows until it owns the screen
+//   0.30 - 0.38  the room dims to a backdrop
+//   0.38 - 0.70  it holds there, and the project list is read
+//   0.70 - 0.84  the window shrinks back out of the screen
+//   0.84 - 0.93  the room goes dark inside the visor again
+//   0.93 - 1.00  the visor itself leaves
 const BEATS = {
-  reveal: [0.28, 0.52],
-  open: [0.52, 0.78],
-  dim: [0.76, 0.9],
+  reveal: [0.06, 0.18],
+  open: [0.18, 0.32],
+  dim: [0.3, 0.38],
+  relight: [0.7, 0.8], // the dimming lets go first: you pull back from a lit room
+  contract: [0.7, 0.84],
+  darken: [0.84, 0.93],
+  fade: [0.93, 1.0],
 };
 
-// Coming back out, in the order the entry laid them down. The room brightens
-// first because you are pulling back from a lit space, not turning it off; the
-// visor frame reappears around it as the window shrinks, and only then does
-// the whole thing go.
-const EXIT = {
-  contract: [0.0, 0.45], // the window shrinks back out of the screen
-  relight: [0.0, 0.35], // the backdrop dimming lets go
-  darken: [0.45, 0.75], // the room goes dark inside the visor again
-  fade: [0.75, 1.0], // the visor itself leaves
-};
+// Where the journey begins: the opener's top, this far down the screen.
+const START_AT = 0.82;
 
-const TRAVEL = 1.15; // viewport heights the opener takes to run the sequence
-const START_AT = 0.82; // opener top, as a fraction of viewport height
-const EXIT_START = 0.55; // section bottom, as a fraction of viewport height
-const EXIT_SPAN = 0.75; // four stages need room; any tighter and it snaps
+// Where it ends: the section's bottom edge reaching the bottom of the screen.
+// That is the last instant before the next section appears, so the room is
+// always gone before the Experience heading arrives.
+const END_AT = 1.0;
 
 function clamp01(value) {
   return Math.max(0, Math.min(1, value));
@@ -94,28 +108,26 @@ export function createScroll({ reducedMotion }) {
     if (reducedMotion || !opener || !section) return idle;
 
     const viewport = window.innerHeight;
-    const openerTop = opener.getBoundingClientRect().top;
-    const sectionBottom = section.getBoundingClientRect().bottom;
+    const scrolled = window.scrollY;
+    const startY = opener.getBoundingClientRect().top + scrolled - viewport * START_AT;
+    const endY = section.getBoundingClientRect().bottom + scrolled - viewport * END_AT;
 
-    const progress = clamp01((viewport * START_AT - openerTop) / (viewport * TRAVEL));
+    const span = Math.max(1, endY - startY);
+    const progress = clamp01((scrolled - startY) / span);
 
-    // The room leaves once the work section itself is nearly done, so the
-    // sections after it are read against the plain dark site again.
-    const exit = clamp01((viewport * EXIT_START - sectionBottom) / (viewport * EXIT_SPAN));
-
-    const open = ramp(progress, BEATS.open) * (1 - ramp(exit, EXIT.contract));
-    const fade = 1 - ramp(exit, EXIT.fade);
+    const open = ramp(progress, BEATS.open) * (1 - ramp(progress, BEATS.contract));
+    const fade = 1 - ramp(progress, BEATS.fade);
 
     return {
       progress,
       open,
       fade,
-      reveal: ramp(progress, BEATS.reveal) * (1 - ramp(exit, EXIT.darken)),
-      dim: ramp(progress, BEATS.dim) * (1 - ramp(exit, EXIT.relight)),
-      // Stays true through the whole exit: the window has to shrink where the
-      // visitor is looking, not snap back into an opener that scrolled off the
-      // top of the screen minutes ago.
-      immersive: fade > 0 && (open > 0.001 || exit > 0),
+      reveal: ramp(progress, BEATS.reveal) * (1 - ramp(progress, BEATS.darken)),
+      dim: ramp(progress, BEATS.dim) * (1 - ramp(progress, BEATS.relight)),
+      // True from the moment the window starts growing until it has finished
+      // leaving. The window has to shrink where the visitor is looking, not
+      // snap back into an opener that scrolled off the screen long ago.
+      immersive: fade > 0 && progress >= BEATS.open[0],
     };
   }
 
