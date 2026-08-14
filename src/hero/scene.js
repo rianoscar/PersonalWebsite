@@ -45,8 +45,11 @@ export async function createLensScene(host, capability) {
   }
 
   function resize() {
-    const width = host.clientWidth;
-    const height = host.clientHeight;
+    // Measured from the canvas, not its host: during the scroll moment the
+    // canvas leaves the hero box and covers the viewport, and reading its own
+    // size means that switch needs no special case here.
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
     if (!width || !height) return;
     renderer.setSize(width, height, false);
     world.resize(width / height);
@@ -55,7 +58,7 @@ export async function createLensScene(host, capability) {
   }
 
   const resizeObserver = new ResizeObserver(resize);
-  resizeObserver.observe(host);
+  resizeObserver.observe(canvas);
   resize();
 
   const clock = new Clock();

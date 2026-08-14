@@ -22,6 +22,12 @@ html {
   scroll-behavior: smooth;
 }
 
+/* Lenis drives scrolling once it is running, and the two fight if both are
+   animating. Anchor links are routed through Lenis instead, in scroll.js. */
+html.has-smooth-scroll {
+  scroll-behavior: auto;
+}
+
 body {
   margin: 0;
   overflow-x: clip;
@@ -367,11 +373,108 @@ h3 {
   display: none;
 }
 
+/* ---- The scroll moment ----------------------------------------------------
+   Past the hero the canvas leaves its box and becomes the page's backdrop,
+   sitting on the negative layer so every section still scrolls over it. The
+   shader opens the visor at the same time, so the visitor travels into the
+   room rather than watching it shrink away. */
+
+[data-hero-immersive] .hero-canvas,
+[data-hero-immersive] .hero-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100vw;
+  height: 100vh;
+}
+
+/* The hero box keeps its height while the canvas is away, so nothing jumps.
+   Its inset frame belongs to the framed composition, not to the room, so it
+   dissolves in step with the opening rather than snapping off. */
+.hero-visual::before {
+  opacity: calc(1 - var(--hero-open, 0));
+}
+
+/* Inside the room the ground is bright, so the type has to invert or it
+   simply disappears. */
+[data-hero-deep] .about .eyebrow,
+[data-hero-deep] .about h2,
+[data-hero-deep] .about-grid {
+  color: #2a1206;
+}
+
+[data-hero-deep] .about {
+  border-color: rgba(42, 18, 6, 0.25);
+}
+
+.about .eyebrow,
+.about h2,
+.about-grid,
+.about {
+  transition: color 420ms ease, border-color 420ms ease;
+}
+
+/* ---- About portrait ------------------------------------------------------ */
+
+.about-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  align-items: flex-start;
+}
+
+.about-portrait {
+  position: relative;
+  width: min(260px, 100%);
+  margin: 0;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  overflow: hidden;
+  cursor: crosshair;
+}
+
+.about-portrait img,
+.about-portrait canvas {
+  display: block;
+  width: 100%;
+  height: 320px;
+  object-fit: cover;
+}
+
+.about-portrait canvas {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 260ms ease;
+}
+
+.about-portrait[data-portrait-state="halftone"] canvas {
+  opacity: 1;
+}
+
+.about-portrait[data-portrait-state="halftone"] img {
+  opacity: 0;
+}
+
+.about-portrait img {
+  transition: opacity 260ms ease;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-visual .hero-poster,
   .hero-canvas,
-  .hero-overlay {
+  .hero-overlay,
+  .about-portrait img,
+  .about-portrait canvas,
+  .about .eyebrow,
+  .about h2,
+  .about-grid,
+  .about {
     transition: none;
+  }
+
+  .about-portrait canvas {
+    display: none;
   }
 }
 
