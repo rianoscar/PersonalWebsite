@@ -10,7 +10,7 @@ const PUSH_RADIUS = 90;
 const PUSH_STRENGTH = 26;
 const RETURN = 0.12;
 
-export function mountAboutPortrait({ reducedMotion }) {
+export function mountPortrait({ reducedMotion }) {
   const figure = document.querySelector("[data-portrait]");
   if (!figure) return;
 

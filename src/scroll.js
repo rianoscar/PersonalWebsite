@@ -6,17 +6,39 @@ import Lenis from "lenis";
 // Lenis lands here rather than in phase 1 because it changes how the entire
 // site scrolls, and that only earns its keep once the scroll moment exists.
 
-const OPEN_SPAN = 0.6; // of a viewport height to go from closed to open
-const FADE_START = 0.35; // About's bottom, as a fraction of viewport height
-const FADE_SPAN = 0.4;
+// The choreography, in one place. Each beat is a slice of the same 0..1
+// journey the opener makes up the screen:
+//
+//   0.00 - 0.34  the visor arrives, dark and empty
+//   0.34 - 0.60  the room lights up inside it
+//   0.60 - 0.86  the visor grows until it owns the screen
+//   0.86 - 1.00  the room dims to a backdrop and the project list arrives
+//
+// The empty beat is the point of the whole sequence. Without it the visitor
+// only ever sees something get bigger; with it they see a shape, wonder what
+// is inside, and then find out.
+const BEATS = {
+  reveal: [0.34, 0.6],
+  open: [0.6, 0.86],
+  dim: [0.86, 1.0],
+};
+
+const TRAVEL = 1.15; // viewport heights the opener takes to run the sequence
+const START_AT = 0.82; // opener top, as a fraction of viewport height
+const EXIT_START = 0.3; // section bottom, as a fraction of viewport height
+const EXIT_SPAN = 0.35;
 
 function clamp01(value) {
   return Math.max(0, Math.min(1, value));
 }
 
+function ramp(value, [from, to]) {
+  return clamp01((value - from) / (to - from));
+}
+
 export function createScroll({ reducedMotion }) {
-  const hero = document.querySelector(".hero");
-  const about = document.querySelector(".about");
+  const opener = document.querySelector("[data-work-opener]");
+  const section = document.querySelector(".work-index");
   const listeners = new Set();
 
   let lenis = null;
@@ -52,35 +74,44 @@ export function createScroll({ reducedMotion }) {
   }
 
   function measure() {
-    if (!hero || !about) return 0;
+    if (!opener || !section) return { progress: 0, reveal: 0, open: 0, dim: 0, presence: 0 };
 
     const viewport = window.innerHeight;
-    const heroBottom = hero.getBoundingClientRect().bottom;
-    const aboutBottom = about.getBoundingClientRect().bottom;
+    const openerTop = opener.getBoundingClientRect().top;
+    const sectionBottom = section.getBoundingClientRect().bottom;
 
-    // Opens as the hero leaves the top of the screen.
-    const opening = clamp01((viewport - heroBottom) / (viewport * OPEN_SPAN));
+    const progress = clamp01((viewport * START_AT - openerTop) / (viewport * TRAVEL));
 
-    // Closes again once About has nearly finished passing through, so the
-    // work index is read against the normal dark site.
-    const closing = clamp01((viewport * FADE_START - aboutBottom) / (viewport * FADE_SPAN));
+    // The room leaves once the work section itself is nearly done, so the
+    // sections after it are read against the plain dark site again.
+    const exit = clamp01((viewport * EXIT_START - sectionBottom) / (viewport * EXIT_SPAN));
+    const presence = 1 - exit;
 
-    return opening * (1 - closing);
+    return {
+      progress,
+      reveal: ramp(progress, BEATS.reveal) * presence,
+      open: ramp(progress, BEATS.open),
+      dim: ramp(progress, BEATS.dim),
+      presence,
+    };
   }
 
-  let last = -1;
+  let last = { progress: -1, reveal: 0, open: 0, dim: 0, presence: 0 };
 
   function publish() {
-    const value = measure();
-    if (Math.abs(value - last) < 0.001) return;
-    last = value;
+    const next = measure();
+    if (Math.abs(next.progress - last.progress) < 0.001
+      && Math.abs(next.presence - last.presence) < 0.001) return;
+    last = next;
 
     const root = document.documentElement;
-    root.style.setProperty("--hero-open", value.toFixed(4));
-    root.toggleAttribute("data-hero-immersive", value > 0.02);
-    root.toggleAttribute("data-hero-deep", value > 0.55);
+    root.style.setProperty("--scene-open", next.open.toFixed(4));
+    root.style.setProperty("--scene-presence", next.presence.toFixed(4));
+    // The canvas only leaves its box once the expansion actually begins.
+    root.toggleAttribute("data-scene-immersive", next.open > 0.001 && next.presence > 0);
+    root.toggleAttribute("data-scene-visible", next.progress > 0.001 && next.presence > 0);
 
-    for (const listener of listeners) listener(value);
+    for (const listener of listeners) listener(next);
   }
 
   window.addEventListener("scroll", publish, { passive: true });
@@ -92,7 +123,7 @@ export function createScroll({ reducedMotion }) {
       listeners.add(listener);
       listener(last);
     },
-    get value() {
+    get beats() {
       return last;
     },
     destroy() {

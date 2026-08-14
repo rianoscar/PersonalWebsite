@@ -23,18 +23,22 @@ function element(tag, attributes) {
   return node;
 }
 
-function curve(points, geometry, mirrorX = false) {
+function curve(points, geometry, arcUnit, mirrorX = false) {
   const sign = mirrorX ? -1 : 1;
   const [start, ...rest] = points.map(([nx, ny]) => [
     geometry.centerX + sign * nx * geometry.halfWidth,
-    geometry.centerY + ny * geometry.halfHeight,
+    geometry.centerY + ny * arcUnit,
   ]);
   const control = rest.map(([x, y]) => `${x.toFixed(2)} ${y.toFixed(2)}`).join(", ");
   return `M ${start[0].toFixed(2)} ${start[1].toFixed(2)} C ${control}`;
 }
 
-export function createOverlay(host) {
-  const svg = element("svg", { class: "hero-overlay", "aria-hidden": "true" });
+// "visor" frames the room and is 2.6:1, so the strap can be measured against
+// its half-height. "frame" wraps the portrait photograph, which is taller than
+// it is wide -- measuring the arcs against half-height there would throw the
+// strap far off the top of the picture, so they key off the width instead.
+export function createOverlay(host, { variant = "visor" } = {}) {
+  const svg = element("svg", { class: "scene-overlay", "aria-hidden": "true" });
 
   const lineArt = element("g", { fill: "none", "stroke-linecap": "round" });
   const strap = element("path", { class: "hero-line", "stroke-width": 1.6 });
@@ -49,10 +53,13 @@ export function createOverlay(host) {
   const fringeYellow = element("rect", { class: "hero-rim hero-rim-yellow", fill: "none", "stroke-width": 1.4 });
   const rim = element("rect", { class: "hero-rim hero-rim-core", fill: "none", "stroke-width": 1.6 });
 
-  const lensLeft = element("circle", { class: "hero-lens-ring", fill: "none", "stroke-width": 1.2 });
-  const lensRight = element("circle", { class: "hero-lens-ring", fill: "none", "stroke-width": 1.2 });
+  // Lens rings would sit straight over the face on the portrait, so the frame
+  // variant does without them.
+  const lensLeft = element("circle", { class: "scene-lens-ring", fill: "none", "stroke-width": 1.2 });
+  const lensRight = element("circle", { class: "scene-lens-ring", fill: "none", "stroke-width": 1.2 });
 
-  svg.append(lineArt, fringeCyan, fringeYellow, rim, lensLeft, lensRight);
+  svg.append(lineArt, fringeCyan, fringeYellow, rim);
+  if (variant === "visor") svg.append(lensLeft, lensRight);
   host.append(svg);
 
   return {
@@ -61,10 +68,40 @@ export function createOverlay(host) {
     layout(width, height, geometry) {
       svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
 
-      strap.setAttribute("d", curve(STRAP, geometry));
-      armLeft.setAttribute("d", curve(ARM, geometry));
-      armRight.setAttribute("d", curve(ARM, geometry, true));
-      facePad.setAttribute("d", curve(FACE_PAD, geometry));
+      if (variant === "frame") {
+        // Anchored to the picture's edges: the strap arcs above the top, the
+        // face pad below the bottom, so neither ever crosses the face.
+        const { centerX: cx, centerY: cy, halfWidth: hw, halfHeight: hh } = geometry;
+        const top = cy - hh;
+        const bottom = cy + hh;
+        // Clamped to the room that actually exists above and below the
+        // picture. Unclamped, the strap arcs past the top of the box and the
+        // container's overflow crops it away entirely.
+        const lift = Math.min(hw * 0.46, Math.max(0, top - 6));
+        const drop = Math.min(hw * 0.26, Math.max(0, height - bottom - 6));
+
+        strap.setAttribute(
+          "d",
+          `M ${cx - hw * 0.74} ${top + 2} C ${cx - hw * 0.5} ${top - lift}, ${cx + hw * 0.5} ${top - lift}, ${cx + hw * 0.74} ${top + 2}`,
+        );
+        armLeft.setAttribute(
+          "d",
+          `M ${cx - hw} ${cy - hh * 0.12} C ${cx - hw * 1.16} ${cy - hh * 0.14}, ${cx - hw * 1.24} ${cy - hh * 0.06}, ${cx - hw * 1.26} ${cy + hh * 0.08}`,
+        );
+        armRight.setAttribute(
+          "d",
+          `M ${cx + hw} ${cy - hh * 0.12} C ${cx + hw * 1.16} ${cy - hh * 0.14}, ${cx + hw * 1.24} ${cy - hh * 0.06}, ${cx + hw * 1.26} ${cy + hh * 0.08}`,
+        );
+        facePad.setAttribute(
+          "d",
+          `M ${cx - hw * 0.62} ${bottom - 2} C ${cx - hw * 0.3} ${bottom + drop}, ${cx + hw * 0.3} ${bottom + drop}, ${cx + hw * 0.62} ${bottom - 2}`,
+        );
+      } else {
+        strap.setAttribute("d", curve(STRAP, geometry, geometry.halfHeight));
+        armLeft.setAttribute("d", curve(ARM, geometry, geometry.halfHeight));
+        armRight.setAttribute("d", curve(ARM, geometry, geometry.halfHeight, true));
+        facePad.setAttribute("d", curve(FACE_PAD, geometry, geometry.halfHeight));
+      }
 
       const box = {
         x: geometry.centerX - geometry.halfWidth,
@@ -87,6 +124,8 @@ export function createOverlay(host) {
         node.setAttribute("rx", box.rx);
       }
 
+      if (variant !== "visor") return;
+
       const lensRadius = geometry.halfHeight * LENS_RADIUS;
       for (const [node, side] of [
         [lensLeft, -1],
@@ -98,10 +137,14 @@ export function createOverlay(host) {
       }
     },
 
-    setOpen(value) {
+    setBeats({ reveal, open }) {
       // The frame has no business being on screen once the window has grown
-      // past it, so it fades out well before the expansion finishes.
-      svg.style.opacity = String(Math.max(0, 1 - value * 2.2));
+      // past it, so it fades out well before the expansion finishes. Before
+      // that it is the only thing on screen, so it holds at full strength.
+      const fade = Math.max(0, 1 - open * 2.2);
+      svg.style.opacity = String(fade);
+      // The rim brightens as the room lights up behind it.
+      svg.style.setProperty("--rim-strength", (0.55 + reveal * 0.45).toFixed(3));
     },
 
     dispose() {

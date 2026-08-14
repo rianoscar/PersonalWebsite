@@ -10,9 +10,9 @@ import { createPointerTracker } from "./pointer.js";
 //   2. a fullscreen pass masks it to the visor and splits its colour,
 //   3. SVG line art sits on top, outside WebGL entirely.
 
-export async function createLensScene(host, capability) {
-  const canvas = host.querySelector("[data-hero-canvas]");
-  if (!canvas) throw new Error("Hero canvas element is missing.");
+export async function createStage(host, capability) {
+  const canvas = host.querySelector("[data-scene-canvas]");
+  if (!canvas) throw new Error("Scene canvas element is missing.");
 
   const renderer = new WebGLRenderer({
     canvas,
@@ -34,10 +34,10 @@ export async function createLensScene(host, capability) {
 
   // Track across the whole hero section, not just the visual column: the
   // window should react while the visitor is still reading the headline.
-  const pointerTarget = host.closest(".hero") ?? host;
+  const pointerTarget = host.closest(".work-index") ?? host;
   const pointer = createPointerTracker(pointerTarget);
 
-  const gyroButton = document.querySelector("[data-hero-gyro]");
+  const gyroButton = document.querySelector("[data-scene-gyro]");
   if (gyroButton && pointer.needsPermission) {
     gyroButton.hidden = false;
     gyroButton.addEventListener("click", async () => {
@@ -113,13 +113,13 @@ export async function createLensScene(host, capability) {
 
     session.addEventListener("end", () => {
       world.setVR(false);
-      host.removeAttribute("data-hero-presenting");
+      host.removeAttribute("data-scene-presenting");
       resize();
       start();
     });
 
     world.setVR(true);
-    host.setAttribute("data-hero-presenting", "");
+    host.setAttribute("data-scene-presenting", "");
     await renderer.xr.setSession(session);
     return session;
   }
@@ -128,12 +128,12 @@ export async function createLensScene(host, capability) {
     stop,
     enterVR,
 
-    setOpen(value) {
+    setBeats(beats) {
       // Meaningless while presenting, and writing to it would fight the
       // headset for control of the frame.
       if (renderer.xr.isPresenting) return;
-      lens.setOpen(value);
-      overlay.setOpen(value);
+      lens.setBeats(beats);
+      overlay.setBeats(beats);
     },
 
     dispose() {

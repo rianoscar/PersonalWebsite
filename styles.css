@@ -285,92 +285,150 @@ h3 {
   pointer-events: none;
 }
 
+/* The photograph is inset so the headset line art has room to wrap around it:
+   the strap arcs above the picture and the arms reach past its sides, and both
+   would be clipped away if the picture ran to the container's edges. */
+.hero-visual {
+  padding: clamp(2.25rem, 5vw, 3.75rem) clamp(1.75rem, 4vw, 3.25rem);
+}
+
+.hero-photo {
+  position: relative;
+}
+
 .hero-visual img {
   width: 100%;
-  height: clamp(410px, 58vw, 680px);
+  height: clamp(320px, 44vw, 520px);
   object-fit: cover;
   filter: contrast(1.05) saturate(0.9);
 }
 
-/* The poster stays in flow and keeps defining the hero's height, so the layout
-   never shifts when the scene takes over. The canvas is layered on top of it
-   and fades in only once the scene is actually running. */
-.hero-visual .hero-poster {
-  position: relative;
-  z-index: 0;
-  transition: opacity 600ms ease;
-}
+/* ---- Hero portrait ------------------------------------------------------
+   The photograph stays a photograph. It wears the same headset line art that
+   frames the room further down the page, and only breaks into halftone under
+   the cursor. */
 
-.hero-canvas {
+.hero-photo canvas {
   position: absolute;
   inset: 0;
-  z-index: 0;
   width: 100%;
   height: 100%;
   opacity: 0;
-  transition: opacity 600ms ease;
+  transition: opacity 260ms ease;
 }
 
-.hero-visual[data-hero-state="scene"] .hero-canvas {
+.hero-photo[data-portrait-state="halftone"] canvas {
   opacity: 1;
 }
 
-.hero-visual[data-hero-state="scene"] .hero-poster {
+.hero-photo[data-portrait-state="halftone"] img {
   opacity: 0;
 }
 
-/* Line art around the visor. Sits above the canvas but below the existing
-   yellow inset frame, and never intercepts the pointer. */
-.hero-overlay {
+.hero-visual img {
+  transition: opacity 260ms ease;
+}
+
+/* The inset frame and the headset line art would be two frames arguing, so
+   the drawn one wins. */
+.hero-visual::before {
+  opacity: 0;
+}
+
+/* ---- Line art (shared by the hero frame and the work opener visor) ------- */
+
+.scene-overlay {
   position: absolute;
   inset: 0;
-  z-index: 0;
+  z-index: 1;
   width: 100%;
   height: 100%;
-  opacity: 0;
-  transition: opacity 600ms ease 200ms;
   pointer-events: none;
-}
-
-.hero-visual[data-hero-state="scene"] .hero-overlay {
-  opacity: 1;
-}
-
-/* While the headset is presenting, the page canvas shows nothing useful and
-   the visor frame describes a window the visitor is now standing inside. */
-.hero-visual[data-hero-presenting] .hero-overlay,
-.hero-visual[data-hero-presenting] .hero-canvas {
-  opacity: 0;
-}
-
-.hero-visual[data-hero-presenting] .hero-poster {
-  opacity: 1;
 }
 
 .hero-line,
 .hero-rim-core {
-  stroke: rgba(255, 255, 255, 0.55);
+  stroke: rgba(255, 255, 255, var(--rim-strength, 0.55));
 }
 
 .hero-rim-cyan {
-  stroke: rgba(103, 232, 249, 0.42);
+  stroke: rgba(103, 232, 249, 0.4);
 }
 
 .hero-rim-yellow {
-  stroke: rgba(255, 220, 74, 0.42);
+  stroke: rgba(255, 220, 74, 0.4);
 }
 
-.hero-lens-ring {
+.scene-lens-ring {
   stroke: rgba(255, 255, 255, 0.14);
 }
 
-/* Only appears on devices that need an explicit gesture before motion data
-   is allowed, which in practice means iOS. */
-.hero-gyro {
+/* ---- Work Index opener --------------------------------------------------
+   Three beats: the visor arrives dark and empty, the room lights up inside
+   it, then it grows until it owns the screen and dims to a backdrop. */
+
+.work-opener {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: min(78vh, 620px);
+  margin-bottom: 4rem;
+  text-align: center;
+}
+
+.scene-canvas {
   position: absolute;
-  right: 1.5rem;
-  bottom: 1.5rem;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 500ms ease;
+}
+
+.work-opener[data-scene-state="live"] .scene-canvas {
+  opacity: 1;
+}
+
+.work-opener-copy {
+  position: relative;
   z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.work-opener .section-heading {
+  text-align: center;
+}
+
+.work-opener-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.5rem;
+}
+
+.work-opener-hint {
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  opacity: calc(1 - var(--scene-open, 0) * 2.4);
+}
+
+/* Once the room owns the screen the heading has done its job, and leaving it
+   over a moving scene just fights the project list arriving underneath. */
+.work-opener .section-heading,
+.work-opener-actions {
+  opacity: calc(1 - var(--scene-open, 0) * 1.6);
+  transition: opacity 200ms linear;
+}
+
+.scene-gyro {
   padding: 0.5rem 0.9rem;
   border: 1px solid rgba(255, 255, 255, 0.3);
   background: rgba(11, 13, 16, 0.72);
@@ -380,21 +438,27 @@ h3 {
   cursor: pointer;
 }
 
-.hero-gyro[hidden] {
+.scene-gyro[hidden] {
   display: none;
 }
 
-/* ---- The scroll moment ----------------------------------------------------
-   Past the hero the canvas leaves its box and becomes the page's backdrop,
-   sitting on the negative layer so every section still scrolls over it. The
-   shader opens the visor at the same time, so the visitor travels into the
-   room rather than watching it shrink away. */
+/* While the headset is presenting, the page canvas shows nothing useful. */
+.work-opener[data-scene-presenting] .scene-canvas,
+.work-opener[data-scene-presenting] .scene-overlay {
+  opacity: 0;
+}
 
-/* .hero-visual must never carry a transform, filter, or will-change: any of
+/* ---- The takeover -------------------------------------------------------
+   Past the opener the canvas leaves its box for the negative layer, so every
+   section scrolls over the room instead of beside it. The opener keeps its
+   height, so nothing jumps.
+
+   .work-opener must never carry a transform, filter, or will-change: any of
    them would make it the containing block for these fixed children and trap
-   the room inside the hero box. See the note in motion.js. */
-[data-hero-immersive] .hero-canvas,
-[data-hero-immersive] .hero-overlay {
+   the room inside the box. See the note in motion.js. */
+
+[data-scene-immersive] .scene-canvas,
+[data-scene-immersive] .scene-overlay {
   position: fixed;
   inset: 0;
   z-index: -1;
@@ -402,92 +466,16 @@ h3 {
   height: 100vh;
 }
 
-/* The hero box keeps its height while the canvas is away, so nothing jumps.
-   Its inset frame belongs to the framed composition, not to the room, so it
-   dissolves in step with the opening rather than snapping off. */
-.hero-visual::before {
-  opacity: calc(1 - var(--hero-open, 0));
-}
-
-/* Inside the room the ground is bright, so the type has to invert or it
-   simply disappears. */
-[data-hero-deep] .about .eyebrow,
-[data-hero-deep] .about h2,
-[data-hero-deep] .about-grid {
-  color: #2a1206;
-}
-
-[data-hero-deep] .about {
-  border-color: rgba(42, 18, 6, 0.25);
-}
-
-.about .eyebrow,
-.about h2,
-.about-grid,
-.about {
-  transition: color 420ms ease, border-color 420ms ease;
-}
-
-/* ---- About portrait ------------------------------------------------------ */
-
-.about-intro {
-  display: flex;
-  flex-direction: column;
-  gap: 1.75rem;
-  align-items: flex-start;
-}
-
-.about-portrait {
-  position: relative;
-  width: min(260px, 100%);
-  margin: 0;
-  border: 1px solid var(--line);
-  background: var(--panel);
-  overflow: hidden;
-  cursor: crosshair;
-}
-
-.about-portrait img,
-.about-portrait canvas {
-  display: block;
-  width: 100%;
-  height: 320px;
-  object-fit: cover;
-}
-
-.about-portrait canvas {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  transition: opacity 260ms ease;
-}
-
-.about-portrait[data-portrait-state="halftone"] canvas {
-  opacity: 1;
-}
-
-.about-portrait[data-portrait-state="halftone"] img {
-  opacity: 0;
-}
-
-.about-portrait img {
-  transition: opacity 260ms ease;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .hero-visual .hero-poster,
-  .hero-canvas,
-  .hero-overlay,
-  .about-portrait img,
-  .about-portrait canvas,
-  .about .eyebrow,
-  .about h2,
-  .about-grid,
-  .about {
+  .hero-visual img,
+  .hero-photo canvas,
+  .scene-canvas,
+  .work-opener .section-heading,
+  .work-opener-actions {
     transition: none;
   }
 
-  .about-portrait canvas {
+  .hero-photo canvas {
     display: none;
   }
 }

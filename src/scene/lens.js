@@ -19,6 +19,11 @@ const WIDTH_RATIO = 0.84; // of the hero box width
 const MAX_HEIGHT_RATIO = 0.46; // never let it dominate a short hero
 const RADIUS_RATIO = 0.38; // of half-height, per the spec table
 
+// The side arms reach this far past the visor's own half-width. The geometry
+// is capped by it so the line art always fits the box -- otherwise the arms
+// push past the edges and the page picks up a few pixels of horizontal scroll.
+const ARM_REACH = 1.36;
+
 export function computeVisorGeometry(width, height) {
   let halfWidth = (width * WIDTH_RATIO) / 2;
   let halfHeight = halfWidth / ASPECT;
@@ -27,6 +32,12 @@ export function computeVisorGeometry(width, height) {
   if (halfHeight > maxHalfHeight) {
     halfHeight = maxHalfHeight;
     halfWidth = halfHeight * ASPECT;
+  }
+
+  const maxHalfWidth = width / 2 / ARM_REACH;
+  if (halfWidth > maxHalfWidth) {
+    halfWidth = maxHalfWidth;
+    halfHeight = halfWidth / ASPECT;
   }
 
   return {
@@ -57,6 +68,8 @@ const fragmentShader = /* glsl */ `
   uniform float uSoftness;
   uniform float uAberration;
   uniform float uOpen;
+  uniform float uReveal;
+  uniform float uDim;
 
   varying vec2 vUv;
 
@@ -99,7 +112,17 @@ const fragmentShader = /* glsl */ `
 
     colour *= 1.0 - 0.38 * rim * rim;
 
-    gl_FragColor = vec4(colour, alpha * world.a);
+    // uReveal is the first beat: the visor arrives as a dark, empty shape and
+    // the room only lights up inside it once the visitor keeps scrolling.
+    // Filled rather than transparent, so it reads as a thing to look into.
+    colour = mix(vec3(0.024, 0.030, 0.038), colour, uReveal);
+
+    // uDim is the last beat: once the room has taken the screen it drops back
+    // to a backdrop, so the project list can be read over it in the site's
+    // normal light-on-dark type instead of inverting.
+    colour *= 1.0 - uDim * 0.76;
+
+    gl_FragColor = vec4(colour, alpha);
   }
 `;
 
@@ -125,6 +148,8 @@ export function createLens(renderer) {
       uSoftness: { value: 1.2 },
       uAberration: { value: 3.2 },
       uOpen: { value: 0 },
+      uReveal: { value: 0 },
+      uDim: { value: 0 },
     },
   });
 
@@ -151,8 +176,10 @@ export function createLens(renderer) {
       return geometry;
     },
 
-    setOpen(value) {
-      material.uniforms.uOpen.value = value;
+    setBeats({ reveal, open, dim }) {
+      material.uniforms.uReveal.value = reveal;
+      material.uniforms.uOpen.value = open;
+      material.uniforms.uDim.value = dim;
     },
 
     render(worldScene, worldCamera) {
