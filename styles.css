@@ -313,9 +313,64 @@ h3 {
   opacity: 0;
 }
 
+/* Line art around the visor. Sits above the canvas but below the existing
+   yellow inset frame, and never intercepts the pointer. */
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 600ms ease 200ms;
+  pointer-events: none;
+}
+
+.hero-visual[data-hero-state="scene"] .hero-overlay {
+  opacity: 1;
+}
+
+.hero-line,
+.hero-rim-core {
+  stroke: rgba(255, 255, 255, 0.55);
+}
+
+.hero-rim-cyan {
+  stroke: rgba(103, 232, 249, 0.42);
+}
+
+.hero-rim-yellow {
+  stroke: rgba(255, 220, 74, 0.42);
+}
+
+.hero-lens-ring {
+  stroke: rgba(255, 255, 255, 0.14);
+}
+
+/* Only appears on devices that need an explicit gesture before motion data
+   is allowed, which in practice means iOS. */
+.hero-gyro {
+  position: absolute;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 2;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(11, 13, 16, 0.72);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.hero-gyro[hidden] {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-visual .hero-poster,
-  .hero-canvas {
+  .hero-canvas,
+  .hero-overlay {
     transition: none;
   }
 }

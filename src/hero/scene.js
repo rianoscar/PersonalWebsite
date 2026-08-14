@@ -1,20 +1,14 @@
-import {
-  Clock,
-  Mesh,
-  MeshStandardMaterial,
-  PerspectiveCamera,
-  PointLight,
-  Scene,
-  BoxGeometry,
-  AmbientLight,
-  WebGLRenderer,
-} from "three";
+import { Clock, WebGLRenderer } from "three";
 
-// PHASE 1 PLACEHOLDER.
-// This is deliberately not the lens yet. Its only job is to prove the plumbing:
-// the chunk loads, the canvas sizes correctly, the loop runs and stops with the
-// tab, and the whole thing tears down cleanly. Phase 2 replaces the contents
-// while keeping this module's shape.
+import { createWorld } from "./world.js";
+import { createLens } from "./lens.js";
+import { createOverlay } from "./overlay.js";
+import { createPointerTracker } from "./pointer.js";
+
+// Draw order per frame:
+//   1. the world renders into an offscreen target,
+//   2. a fullscreen pass masks it to the visor and splits its colour,
+//   3. SVG line art sits on top, outside WebGL entirely.
 
 export async function createLensScene(host, capability) {
   const canvas = host.querySelector("[data-hero-canvas]");
@@ -26,29 +20,36 @@ export async function createLensScene(host, capability) {
     alpha: true,
     powerPreference: "high-performance",
   });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, capability.devicePixelRatioCap));
+  const pixelRatio = Math.min(window.devicePixelRatio, capability.devicePixelRatioCap);
+  renderer.setPixelRatio(pixelRatio);
+  renderer.setClearColor(0x000000, 0);
 
-  const scene = new Scene();
-  const camera = new PerspectiveCamera(35, 1, 0.1, 100);
-  camera.position.set(0, 0, 3.2);
+  const world = createWorld({ simplified: capability.simplified });
+  const lens = createLens(renderer);
+  const overlay = createOverlay(host);
 
-  const placeholder = new Mesh(
-    new BoxGeometry(1.2, 1.2, 1.2),
-    new MeshStandardMaterial({ color: 0xc2560c, roughness: 0.7 }),
-  );
-  scene.add(placeholder);
+  // Track across the whole hero section, not just the visual column: the
+  // window should react while the visitor is still reading the headline.
+  const pointerTarget = host.closest(".hero") ?? host;
+  const pointer = createPointerTracker(pointerTarget);
 
-  scene.add(new AmbientLight(0xffd9a0, 0.6));
-  const key = new PointLight(0xffab3d, 12, 12);
-  key.position.set(1.6, 1.2, 2);
-  scene.add(key);
+  const gyroButton = document.querySelector("[data-hero-gyro]");
+  if (gyroButton && pointer.needsPermission) {
+    gyroButton.hidden = false;
+    gyroButton.addEventListener("click", async () => {
+      const granted = await pointer.requestGyro();
+      if (granted) gyroButton.hidden = true;
+    });
+  }
 
   function resize() {
-    const { clientWidth, clientHeight } = host;
-    if (!clientWidth || !clientHeight) return;
-    renderer.setSize(clientWidth, clientHeight, false);
-    camera.aspect = clientWidth / clientHeight;
-    camera.updateProjectionMatrix();
+    const width = host.clientWidth;
+    const height = host.clientHeight;
+    if (!width || !height) return;
+    renderer.setSize(width, height, false);
+    world.resize(width / height);
+    const geometry = lens.setSize(width, height, pixelRatio);
+    overlay.layout(width, height, geometry);
   }
 
   const resizeObserver = new ResizeObserver(resize);
@@ -59,10 +60,10 @@ export async function createLensScene(host, capability) {
   let frame = null;
 
   function tick() {
-    const elapsed = clock.getElapsedTime();
-    placeholder.rotation.y = elapsed * 0.4;
-    placeholder.rotation.x = Math.sin(elapsed * 0.3) * 0.2;
-    renderer.render(scene, camera);
+    const delta = Math.min(clock.getDelta(), 0.05);
+    const value = pointer.update(delta);
+    world.update(value, clock.elapsedTime);
+    lens.render(world.scene, world.camera);
     frame = requestAnimationFrame(tick);
   }
 
@@ -80,7 +81,6 @@ export async function createLensScene(host, capability) {
     }
   }
 
-  // A hero that keeps rendering in a hidden tab burns battery for nothing.
   const onVisibility = () => (document.hidden ? stop() : start());
   document.addEventListener("visibilitychange", onVisibility);
 
@@ -88,12 +88,21 @@ export async function createLensScene(host, capability) {
 
   return {
     stop,
+
+    // Phase 4 will drive this from scroll position.
+    setOpen(value) {
+      lens.setOpen(value);
+      overlay.setOpen(value);
+    },
+
     dispose() {
       stop();
       document.removeEventListener("visibilitychange", onVisibility);
       resizeObserver.disconnect();
-      placeholder.geometry.dispose();
-      placeholder.material.dispose();
+      pointer.dispose();
+      overlay.dispose();
+      lens.dispose();
+      world.dispose();
       renderer.dispose();
     },
   };
