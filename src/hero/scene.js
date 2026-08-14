@@ -24,7 +24,9 @@ export async function createLensScene(host, capability) {
   renderer.setPixelRatio(pixelRatio);
   renderer.setClearColor(0x000000, 0);
 
-  const world = createWorld({ simplified: capability.simplified });
+  // Awaited, so the poster stays until the room is actually on screen. A hero
+  // that flashes an empty visor first would be worse than not animating at all.
+  const world = await createWorld({ simplified: capability.simplified });
   const lens = createLens(renderer);
   const overlay = createOverlay(host);
 

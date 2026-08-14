@@ -12,6 +12,10 @@ export default defineConfig({
     // Build output goes to dist/build/ so that dist/assets/ stays exactly what
     // public/assets/ holds — your images, PDFs, and the 3D model, nothing else.
     assetsDir: "build",
+    // Rollup warns on raw minified size, but the budget in the spec is
+    // gzipped, where three sits around 133 kB against a 500 kB ceiling.
+    // Raised so the warning stays a real signal instead of firing every build.
+    chunkSizeWarningLimit: 700,
     // The hero scene is the only heavy chunk. Splitting it off keeps the
     // initial parse small and lets the browser drop it entirely on devices
     // that fall back to the poster.
