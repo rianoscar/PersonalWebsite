@@ -13,7 +13,12 @@ if (!prefersReducedMotion) {
 
   prepareReveal(document.querySelectorAll(".site-header > *"), 100, 40);
   prepareReveal(document.querySelectorAll(".hero-copy > *"), 90, 100);
-  prepareReveal(document.querySelectorAll(".hero-visual"), 0, 180);
+  // .hero-visual is deliberately not revealed. The reveal animation uses
+  // fill-mode: both, which leaves transform: translateY(0) on the element
+  // forever -- and any transform makes it the containing block for fixed
+  // descendants, trapping the hero canvas inside this box when the scroll
+  // moment tries to take over the screen. The poster is on screen from the
+  // first paint anyway, and the canvas cross-fades in on its own.
   prepareReveal(document.querySelectorAll(".about > *"), 130);
 
   document.querySelectorAll(".section-heading").forEach((heading) => {

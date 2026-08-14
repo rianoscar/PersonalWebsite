@@ -379,6 +379,9 @@ h3 {
    shader opens the visor at the same time, so the visitor travels into the
    room rather than watching it shrink away. */
 
+/* .hero-visual must never carry a transform, filter, or will-change: any of
+   them would make it the containing block for these fixed children and trap
+   the room inside the hero box. See the note in motion.js. */
 [data-hero-immersive] .hero-canvas,
 [data-hero-immersive] .hero-overlay {
   position: fixed;
