@@ -1,67 +1,67 @@
 import Lenis from "lenis";
 
-// Smooth scroll plus the one number the hero needs: how far the visitor has
-// travelled from the hero into the About section.
+// Smooth scroll, plus the numbers the work opener's room runs on.
 //
-// Lenis lands here rather than in phase 1 because it changes how the entire
-// site scrolls, and that only earns its keep once the scroll moment exists.
+// The sequence: the visor waits dark and empty, the room lights up inside it,
+// the window grows until it owns the screen, and it settles to a backdrop for
+// the project list. Leaving runs the same beats backwards, so scrolling past
+// the work reads as taking the headset off rather than as the room being
+// switched off.
+//
+// The empty beat at the start is the point of the whole thing. Without it the
+// visitor only ever sees something get bigger; with it they see a shape,
+// wonder what is inside, and then find out.
+//
+// Two phases, each tied to the thing it is actually about, rather than
+// fractions of one trip guessed against the section's total height.
+//
+// Entering runs over the opener's own travel, which is a deliberate runway of
+// empty scroll -- that is what buys the sequence its pace. It finishes as the
+// opener's bottom reaches the fold, which is the instant before the project
+// list appears, so the room is open and settled exactly when there is work to
+// read against it.
+//
+// Leaving runs over the last stretch of the section and finishes as the
+// section's bottom reaches the fold, the last instant before the next section
+// shows, so the room is always gone before the Experience heading arrives.
+//
+// They cannot collide the way they used to: the opener is taller than the
+// entry needs, so entry is long finished before the exit anchor comes into
+// range. The guard below is a belt to that, not the mechanism.
 
-// The choreography, in one place. Each beat is a slice of the same 0..1
-// journey the opener makes up the screen:
-//
-//   0.00 - 0.28  the visor arrives, dark and empty
-//   0.28 - 0.52  the room lights up inside it
-//   0.52 - 0.78  the visor grows until it owns the screen
-//   0.76 - 0.90  the room dims to a backdrop for the project list
-//
-// Leaving runs the same sequence backwards, so scrolling past the work reads
-// as taking the headset off rather than as the room being switched off.
-//
-// The empty beat is the point of the whole sequence. Without it the visitor
-// only ever sees something get bigger; with it they see a shape, wonder what
-// is inside, and then find out.
-// One journey, not two. Entering and leaving used to hang off separate
-// anchors -- the opener's top for one, the section's bottom for the other --
-// and on a section this short they overlapped: the exit began pulling the
-// window closed while the entry was still opening it, so it peaked at three
-// quarters and never filled the screen.
-//
-// Now every beat is a slice of a single 0..1 trip through the work section,
-// which makes the order true by construction and lets the whole thing adapt to
-// however tall the section happens to be.
-//
-//   0.00 - 0.06  the visor waits, dark and empty
-//   0.06 - 0.18  the room lights up inside it
-//   0.18 - 0.32  the visor grows until it owns the screen
-//   0.30 - 0.38  the room dims to a backdrop
-//   0.38 - 0.70  it holds there, and the project list is read
-//   0.70 - 0.84  the window shrinks back out of the screen
-//   0.84 - 0.93  the room goes dark inside the visor again
-//   0.93 - 1.00  the visor itself leaves
-const BEATS = {
-  reveal: [0.06, 0.18],
-  open: [0.18, 0.32],
-  dim: [0.3, 0.38],
-  relight: [0.7, 0.8], // the dimming lets go first: you pull back from a lit room
-  contract: [0.7, 0.84],
-  darken: [0.84, 0.93],
-  fade: [0.93, 1.0],
+const ENTRY = {
+  reveal: [0.12, 0.46], // the room lights up inside the waiting visor
+  open: [0.46, 0.84], // the visor grows until it owns the screen
+  dim: [0.8, 1.0], // it settles back to a backdrop
 };
 
-// Where the journey begins: the opener's top, this far down the screen.
-const START_AT = 0.82;
+const EXIT = {
+  relight: [0.0, 0.26], // the dimming lets go: you pull back from a lit room
+  contract: [0.0, 0.46], // the window shrinks back out of the screen
+  darken: [0.46, 0.76], // the room goes dark inside the visor again
+  fade: [0.76, 1.0], // the visor itself leaves
+};
 
-// Where it ends: the section's bottom edge reaching the bottom of the screen.
-// That is the last instant before the next section appears, so the room is
-// always gone before the Experience heading arrives.
-const END_AT = 1.0;
+const ENTRY_FROM = 0.85; // opener top, as a fraction of viewport height
+const ENTRY_TO = 1.0; // opener bottom reaching the fold
+const EXIT_FROM = 1.85; // section bottom, as a fraction of viewport height
+const EXIT_TO = 1.0; // section bottom reaching the fold
 
 function clamp01(value) {
   return Math.max(0, Math.min(1, value));
 }
 
+// Raw 0..1 position between two scroll offsets, before any easing.
+function span(scrolled, from, to) {
+  return clamp01((scrolled - from) / Math.max(1, to - from));
+}
+
+// Smoothstep rather than a straight line. A linear ramp starts and stops at
+// full speed, which is most of what made the sequence feel mechanical: every
+// beat snapped into motion and snapped out of it again.
 function ramp(value, [from, to]) {
-  return clamp01((value - from) / (to - from));
+  const t = clamp01((value - from) / (to - from));
+  return t * t * (3 - 2 * t);
 }
 
 export function createScroll({ reducedMotion }) {
@@ -104,34 +104,41 @@ export function createScroll({ reducedMotion }) {
   function measure() {
     // With reduced motion there is no sequence to play, so the list must never
     // sit behind a half-open aperture waiting for one.
-    const idle = { progress: 0, reveal: 0, open: 0, dim: 0, fade: 0, immersive: false };
+    const idle = { progress: 0, reveal: 0, open: 0, dim: 0, fade: 0 };
     if (reducedMotion || !opener || !section) return idle;
 
     const viewport = window.innerHeight;
     const scrolled = window.scrollY;
-    const startY = opener.getBoundingClientRect().top + scrolled - viewport * START_AT;
-    const endY = section.getBoundingClientRect().bottom + scrolled - viewport * END_AT;
+    const openerBox = opener.getBoundingClientRect();
+    const sectionBottom = section.getBoundingClientRect().bottom + scrolled;
 
-    const span = Math.max(1, endY - startY);
-    const progress = clamp01((scrolled - startY) / span);
+    const entry = span(
+      scrolled,
+      openerBox.top + scrolled - viewport * ENTRY_FROM,
+      openerBox.bottom + scrolled - viewport * ENTRY_TO,
+    );
 
-    const open = ramp(progress, BEATS.open) * (1 - ramp(progress, BEATS.contract));
-    const fade = 1 - ramp(progress, BEATS.fade);
+    const exit = entry < 1
+      ? 0
+      : span(
+        scrolled,
+        sectionBottom - viewport * EXIT_FROM,
+        sectionBottom - viewport * EXIT_TO,
+      );
+
+    const open = ramp(entry, ENTRY.open) * (1 - ramp(exit, EXIT.contract));
+    const fade = 1 - ramp(exit, EXIT.fade);
 
     return {
-      progress,
+      progress: entry,
       open,
       fade,
-      reveal: ramp(progress, BEATS.reveal) * (1 - ramp(progress, BEATS.darken)),
-      dim: ramp(progress, BEATS.dim) * (1 - ramp(progress, BEATS.relight)),
-      // True from the moment the window starts growing until it has finished
-      // leaving. The window has to shrink where the visitor is looking, not
-      // snap back into an opener that scrolled off the screen long ago.
-      immersive: fade > 0 && progress >= BEATS.open[0],
+      reveal: ramp(entry, ENTRY.reveal) * (1 - ramp(exit, EXIT.darken)),
+      dim: ramp(entry, ENTRY.dim) * (1 - ramp(exit, EXIT.relight)),
     };
   }
 
-  let last = { progress: -1, reveal: 0, open: 0, dim: 0, fade: 0, immersive: false };
+  let last = { progress: -1, reveal: 0, open: 0, dim: 0, fade: 0 };
 
   // Compares every value that reaches the shader, not just progress. Leaving
   // runs entirely off the exit ramp with progress pinned at 1, so a guard that
@@ -141,8 +148,7 @@ export function createScroll({ reducedMotion }) {
     return Math.abs(a.open - b.open) < 0.0005
       && Math.abs(a.reveal - b.reveal) < 0.0005
       && Math.abs(a.dim - b.dim) < 0.0005
-      && Math.abs(a.fade - b.fade) < 0.0005
-      && a.immersive === b.immersive;
+      && Math.abs(a.fade - b.fade) < 0.0005;
   }
 
   function publish() {
@@ -153,7 +159,6 @@ export function createScroll({ reducedMotion }) {
     const root = document.documentElement;
     root.style.setProperty("--scene-open", next.open.toFixed(4));
     root.style.setProperty("--scene-fade", next.fade.toFixed(4));
-    root.toggleAttribute("data-scene-immersive", next.immersive);
     root.toggleAttribute("data-scene-visible", next.progress > 0.001 && next.fade > 0);
 
     for (const listener of listeners) listener(next);

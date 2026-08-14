@@ -65,6 +65,9 @@ export async function createStage(host, capability) {
 
   const clock = new Clock();
   let running = false;
+  // The canvas now sits fixed over the page for its whole life, so nothing
+  // else stops the room being drawn while it is invisible.
+  let onScreen = false;
 
   function tick() {
     const delta = Math.min(clock.getDelta(), 0.05);
@@ -75,7 +78,7 @@ export async function createStage(host, capability) {
       // Inside the headset there is no window to look through -- the visitor
       // is already in the room -- so the lens pass is skipped entirely.
       renderer.render(world.scene, world.camera);
-    } else {
+    } else if (onScreen) {
       lens.render(world.scene, world.camera);
     }
   }
@@ -132,6 +135,7 @@ export async function createStage(host, capability) {
       // Meaningless while presenting, and writing to it would fight the
       // headset for control of the frame.
       if (renderer.xr.isPresenting) return;
+      onScreen = beats.fade > 0.001 && beats.progress > 0.001;
       lens.setBeats(beats);
       overlay.setBeats(beats);
     },

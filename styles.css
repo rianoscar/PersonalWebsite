@@ -367,36 +367,55 @@ h3 {
    Three beats: the visor arrives dark and empty, the room lights up inside
    it, then it grows until it owns the screen and dims to a backdrop. */
 
+/* The tall box is the point: it is a runway of empty scroll that gives the
+   sequence somewhere to happen. Squeezed into one screen the whole thing
+   arrives at once, and no amount of tuning the beats fixes that. */
 .work-opener {
   position: relative;
-  display: grid;
-  place-items: center;
-  min-height: min(78vh, 620px);
+  min-height: 175vh;
   margin-bottom: 4rem;
   text-align: center;
 }
 
+/* Fixed for the entire sequence rather than switching from the box to the
+   viewport partway through. The switch used to move the visor by the distance
+   between the opener's centre and the screen's, which read as a jolt right at
+   the moment the room was meant to open. */
 .scene-canvas {
-  position: absolute;
+  position: fixed;
   inset: 0;
-  z-index: 0;
-  width: 100%;
-  height: 100%;
+  z-index: -1;
+  width: 100vw;
+  height: 100vh;
   opacity: 0;
-  transition: opacity 500ms ease;
+  transition: opacity 420ms ease;
+  pointer-events: none;
 }
 
-.work-opener[data-scene-state="live"] .scene-canvas {
+[data-scene-visible] .work-opener[data-scene-state="live"] .scene-canvas {
   opacity: 1;
 }
 
+.work-opener .scene-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100vw;
+  height: 100vh;
+}
+
+/* Sticky so the heading stays with the visor for the whole runway instead of
+   scrolling away from it. The transform here is safe: it makes this element a
+   containing block, but the canvas is its sibling, not its child. */
 .work-opener-copy {
-  position: relative;
+  position: sticky;
+  top: 50vh;
   z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 1.5rem;
+  transform: translateY(-50%);
 }
 
 .work-opener .section-heading {
@@ -408,6 +427,12 @@ h3 {
   flex-wrap: wrap;
   justify-content: center;
   gap: 1.5rem;
+}
+
+/* Empty on purpose. The room is still on screen through all of it, shrinking
+   and going dark, so this is where leaving actually happens. */
+.work-outro {
+  min-height: 85vh;
 }
 
 .work-opener-hint {
@@ -422,10 +447,12 @@ h3 {
 
 /* Once the room owns the screen the heading has done its job, and leaving it
    over a moving scene just fights the project list arriving underneath. */
+/* No transition: scroll position already moves this continuously, and easing
+   on top of it only adds lag between the window opening and the heading
+   getting out of its way. */
 .work-opener .section-heading,
 .work-opener-actions {
   opacity: calc(1 - var(--scene-open, 0) * 1.6);
-  transition: opacity 200ms linear;
 }
 
 .scene-gyro {
@@ -448,23 +475,9 @@ h3 {
   opacity: 0;
 }
 
-/* ---- The takeover -------------------------------------------------------
-   Past the opener the canvas leaves its box for the negative layer, so every
-   section scrolls over the room instead of beside it. The opener keeps its
-   height, so nothing jumps.
-
-   .work-opener must never carry a transform, filter, or will-change: any of
-   them would make it the containing block for these fixed children and trap
-   the room inside the box. See the note in motion.js. */
-
-[data-scene-immersive] .scene-canvas,
-[data-scene-immersive] .scene-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  width: 100vw;
-  height: 100vh;
-}
+/* .work-opener must never carry a transform, filter, or will-change: any of
+   them would make it the containing block for its fixed children and trap the
+   room inside the box. See the note in motion.js. */
 
 @media (prefers-reduced-motion: reduce) {
   .hero-visual img,
