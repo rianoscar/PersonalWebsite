@@ -23,6 +23,8 @@ export async function createLensScene(host, capability) {
   const pixelRatio = Math.min(window.devicePixelRatio, capability.devicePixelRatioCap);
   renderer.setPixelRatio(pixelRatio);
   renderer.setClearColor(0x000000, 0);
+  renderer.xr.enabled = true;
+  renderer.xr.setReferenceSpaceType("local-floor");
 
   // Awaited, so the poster stays until the room is actually on screen. A hero
   // that flashes an empty visor first would be worse than not animating at all.
@@ -62,40 +64,74 @@ export async function createLensScene(host, capability) {
   resize();
 
   const clock = new Clock();
-  let frame = null;
+  let running = false;
 
   function tick() {
     const delta = Math.min(clock.getDelta(), 0.05);
     const value = pointer.update(delta);
     world.update(value, clock.elapsedTime);
-    lens.render(world.scene, world.camera);
-    frame = requestAnimationFrame(tick);
+
+    if (renderer.xr.isPresenting) {
+      // Inside the headset there is no window to look through -- the visitor
+      // is already in the room -- so the lens pass is skipped entirely.
+      renderer.render(world.scene, world.camera);
+    } else {
+      lens.render(world.scene, world.camera);
+    }
   }
 
   function start() {
-    if (frame === null) {
-      clock.getDelta();
-      frame = requestAnimationFrame(tick);
-    }
+    if (running) return;
+    running = true;
+    clock.getDelta();
+    // setAnimationLoop rather than requestAnimationFrame: WebXR drives its own
+    // frame callback, and this is the only loop that survives entering VR.
+    renderer.setAnimationLoop(tick);
   }
 
   function stop() {
-    if (frame !== null) {
-      cancelAnimationFrame(frame);
-      frame = null;
-    }
+    if (!running) return;
+    running = false;
+    renderer.setAnimationLoop(null);
   }
 
-  const onVisibility = () => (document.hidden ? stop() : start());
+  // Never stop the loop while presenting: the headset owns the frame timing,
+  // and the page reports itself hidden the moment the session starts.
+  const onVisibility = () => {
+    if (renderer.xr.isPresenting) return;
+    if (document.hidden) stop();
+    else start();
+  };
   document.addEventListener("visibilitychange", onVisibility);
 
   start();
 
+  async function enterVR() {
+    const session = await navigator.xr.requestSession("immersive-vr", {
+      optionalFeatures: ["local-floor", "bounded-floor", "hand-tracking"],
+    });
+
+    session.addEventListener("end", () => {
+      world.setVR(false);
+      host.removeAttribute("data-hero-presenting");
+      resize();
+      start();
+    });
+
+    world.setVR(true);
+    host.setAttribute("data-hero-presenting", "");
+    await renderer.xr.setSession(session);
+    return session;
+  }
+
   return {
     stop,
+    enterVR,
 
-    // Phase 4 will drive this from scroll position.
     setOpen(value) {
+      // Meaningless while presenting, and writing to it would fight the
+      // headset for control of the frame.
+      if (renderer.xr.isPresenting) return;
       lens.setOpen(value);
       overlay.setOpen(value);
     },

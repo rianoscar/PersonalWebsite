@@ -11,12 +11,31 @@ function markState(host, state, reason) {
   if (reason) host.dataset.heroFallback = reason;
 }
 
-async function revealVRButton() {
+async function wireVRButton(scene) {
   const button = document.querySelector("[data-enter-vr]");
   if (!button) return;
+
   // Hidden, not disabled: a control that cannot do anything should not be
   // on screen at all.
-  if (await supportsImmersiveVR()) button.hidden = false;
+  if (!(await supportsImmersiveVR())) return;
+  button.hidden = false;
+
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    try {
+      const session = await scene.enterVR();
+      session.addEventListener("end", () => {
+        button.disabled = false;
+        button.textContent = "Enter VR";
+      });
+    } catch (error) {
+      // Usually a declined permission prompt or a headset already in use.
+      // The page is unharmed either way, so say so and carry on.
+      console.warn("Could not start the VR session.", error);
+      button.disabled = false;
+      button.textContent = "VR unavailable";
+    }
+  });
 }
 
 export async function mountHero() {
@@ -36,7 +55,7 @@ export async function mountHero() {
     const { createLensScene } = await import("./scene.js");
     const scene = await createLensScene(host, capability);
     markState(host, "scene");
-    revealVRButton();
+    wireVRButton(scene);
     return scene;
   } catch (error) {
     // A broken scene must never take the page with it. Fall back to exactly

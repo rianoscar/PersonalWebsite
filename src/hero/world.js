@@ -3,6 +3,7 @@ import {
   AmbientLight,
   BufferGeometry,
   Float32BufferAttribute,
+  Group,
   Mesh,
   MeshBasicMaterial,
   PerspectiveCamera,
@@ -79,6 +80,17 @@ export async function createWorld({ simplified }) {
     pitch: room.cameraRotation.x,
   };
   camera.position.copy(room.cameraPosition);
+  camera.rotation.set(base.pitch, base.yaw, 0);
+
+  // The camera hangs off a rig rather than sitting free in the scene. On the
+  // page the rig stays at the origin and the camera carries the framing from
+  // CAM_REF. In VR the headset owns the camera, so the rig moves instead --
+  // it is what puts the visitor's feet where CAM_REF stood.
+  const rig = new Group();
+  rig.add(camera);
+  scene.add(rig);
+
+  let inVR = false;
 
   scene.add(new AmbientLight(0xffd9a0, 0.5));
 
@@ -104,11 +116,33 @@ export async function createWorld({ simplified }) {
       camera.updateProjectionMatrix();
     },
 
+    // In VR the headset drives the camera, so the page's pointer parallax has
+    // to get out of the way entirely -- moving the camera under someone who
+    // is wearing a headset is how you make them ill.
+    setVR(enabled) {
+      inVR = enabled;
+      if (enabled) {
+        camera.position.set(0, 0, 0);
+        camera.rotation.set(0, 0, 0);
+        // Feet where CAM_REF stood. Height comes from the local-floor
+        // reference space, which reports the visitor's real standing height.
+        rig.position.set(base.x, 0, room.cameraPosition.z);
+        rig.rotation.y = base.yaw;
+      } else {
+        rig.position.set(0, 0, 0);
+        rig.rotation.y = 0;
+        camera.position.copy(room.cameraPosition);
+        camera.rotation.set(base.pitch, base.yaw, 0);
+      }
+    },
+
     update(pointer, elapsed) {
-      camera.rotation.y = base.yaw - pointer.x * YAW_RANGE;
-      camera.rotation.x = base.pitch - pointer.y * PITCH_RANGE;
-      camera.position.x = base.x - pointer.x * SWAY;
-      camera.position.y = base.y - pointer.y * SWAY * 0.6;
+      if (!inVR) {
+        camera.rotation.y = base.yaw - pointer.x * YAW_RANGE;
+        camera.rotation.x = base.pitch - pointer.y * PITCH_RANGE;
+        camera.position.x = base.x - pointer.x * SWAY;
+        camera.position.y = base.y - pointer.y * SWAY * 0.6;
+      }
 
       // Firelight never sits still. Two frequencies beating against each
       // other avoid the obvious single-sine pulse.

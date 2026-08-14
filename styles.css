@@ -336,6 +336,17 @@ h3 {
   opacity: 1;
 }
 
+/* While the headset is presenting, the page canvas shows nothing useful and
+   the visor frame describes a window the visitor is now standing inside. */
+.hero-visual[data-hero-presenting] .hero-overlay,
+.hero-visual[data-hero-presenting] .hero-canvas {
+  opacity: 0;
+}
+
+.hero-visual[data-hero-presenting] .hero-poster {
+  opacity: 1;
+}
+
 .hero-line,
 .hero-rim-core {
   stroke: rgba(255, 255, 255, 0.55);
