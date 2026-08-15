@@ -33,10 +33,10 @@ const ENTRY = {
   // The visor is fixed to the viewport, so it must not arrive until the opener
   // genuinely owns the screen -- otherwise the line art hangs over the tail of
   // the About section, which is exactly where it was being noticed.
-  appear: [0.0, 0.08],
-  reveal: [0.12, 0.46], // the room lights up inside the waiting visor
-  open: [0.46, 0.84], // the visor grows until it owns the screen
-  dim: [0.8, 1.0], // it settles back to a backdrop
+  appear: [0.0, 0.07],
+  reveal: [0.08, 0.36], // the room lights up inside the waiting visor
+  open: [0.36, 0.82], // the visor grows until it owns the screen
+  dim: [0.78, 1.0], // it settles back to a backdrop
 };
 
 const EXIT = {
@@ -48,8 +48,17 @@ const EXIT = {
 
 const ENTRY_FROM = 0.12; // opener top, as a fraction of viewport height
 const ENTRY_TO = 1.0; // opener bottom reaching the fold
-const EXIT_FROM = 1.85; // section bottom, as a fraction of viewport height
-const EXIT_TO = 1.0; // section bottom reaching the fold
+// EXIT_FROM is set past the outro's own height on purpose: that is the point
+// where the last project has cleared the top of the screen. Starting any
+// earlier closed the room while the work was still being read, which is the
+// wrong way round -- the room is what the work is being read against.
+// Both ends are measured, not chosen. The last project clears the top of the
+// screen when the section's bottom is 1.90 viewports down, and Experience's
+// first line of type arrives 0.115 below the section's end, so it becomes
+// readable at 0.885. Between those two numbers is the whole room the exit has
+// -- and it uses all of it.
+const EXIT_FROM = 1.9; // section bottom, as a fraction of viewport height
+const EXIT_TO = 0.9; // room is gone before the next heading is readable
 
 function clamp01(value) {
   return Math.max(0, Math.min(1, value));

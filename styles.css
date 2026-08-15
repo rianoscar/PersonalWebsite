@@ -372,7 +372,7 @@ h3 {
    arrives at once, and no amount of tuning the beats fixes that. */
 .work-opener {
   position: relative;
-  min-height: 210vh;
+  min-height: 165vh;
   margin-bottom: 4rem;
   text-align: center;
 }
@@ -431,7 +431,7 @@ h3 {
 /* Empty on purpose. The room is still on screen through all of it, shrinking
    and going dark, so this is where leaving actually happens. */
 .work-outro {
-  min-height: 85vh;
+  min-height: 175vh;
 }
 
 .work-opener-hint {
