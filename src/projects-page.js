@@ -1,5 +1,4 @@
 import "./main.js";
-import { categories } from "./projects.js";
 
 const list = document.querySelector("[data-project-list]");
 const cards = [...list.children];
@@ -13,12 +12,15 @@ function revealActiveFilter() {
   row.scrollLeft = button.offsetLeft - (row.clientWidth - button.offsetWidth) / 2;
 }
 
-function applyFilter(category) {
-  const known = categories.some(({ id }) => id === category);
-  const active = known ? category : "all";
-  list.classList.toggle("is-filtered", known);
+// "ai" is a label that cuts across the categories; every other filter is one.
+const matches = (card, filter) =>
+  filter === "all" || (filter === "ai" ? "ai" in card.dataset : card.dataset.category === filter);
+
+function applyFilter(filter) {
+  const active = buttons.some((button) => button.dataset.filter === filter) ? filter : "all";
+  list.classList.toggle("is-filtered", active !== "all");
   cards.forEach((card) => {
-    card.hidden = known && card.dataset.category !== category;
+    card.hidden = !matches(card, active);
   });
   buttons.forEach((button) => {
     button.setAttribute("aria-pressed", String(button.dataset.filter === active));

@@ -94,6 +94,7 @@ h3 { font-size: 1.3rem; font-weight: 650; line-height: 1.25; }
 .card:hover :is(h2, h3) { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; }
 /* On the list page cards sit directly under the h1, so they are h2 */
 .card h2 { font-size: 1.3rem; font-weight: 650; font-stretch: 100%; letter-spacing: 0; line-height: 1.25; }
+.ai-label { display: inline-block; margin-left: 4px; padding: 0 9px; border: 1px solid currentColor; border-radius: 12px; font-size: 0.875rem; line-height: 1.5; white-space: nowrap; }
 .card p { margin-top: 2px; font-size: 1rem; color: var(--on-ink-soft); }
 
 /* Home: the link sits beside the heading, and below the cards on phones */
@@ -101,12 +102,20 @@ h3 { font-size: 1.3rem; font-weight: 650; line-height: 1.25; }
 .projects:not(.list) .cards { grid-column: 1 / -1; }
 .all-projects { display: flex; align-items: center; min-height: 44px; color: var(--yellow); font-weight: 600; text-underline-offset: 5px; }
 
+/* Home: AI projects continue the dark project area */
+.projects-ai { padding-top: 0; }
+.section-intro { display: grid; gap: 12px; }
+.section-intro p { max-width: 34em; color: var(--on-ink-soft); font-size: 1.1rem; }
+.card-half { grid-column: span 3; }
+.card-half .card-media { height: 320px; }
+
 /* All projects page */
 .list-head { padding-block: 28px 36px; }
 .filters { position: relative; display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
 .filters button { flex: none; min-height: 46px; padding: 0 16px; border: 2px solid var(--ink); border-radius: 23px; background: none; font-size: 1rem; font-weight: 650; }
-.filters button:hover { background: rgb(21 24 30 / 0.1); }
-.filters button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.filters button[data-filter="ai"] { background: #fff; }
+.filters button[data-filter]:hover { background: rgb(21 24 30 / 0.1); }
+.filters button[data-filter][aria-pressed="true"] { background: var(--ink); color: #fff; }
 .list { min-height: 70vh; padding-top: 48px; }
 .list .cards { margin-top: 0; }
 /* !important: the phone layout below sets display on the same cards */
@@ -203,6 +212,7 @@ h3 { font-size: 1.3rem; font-weight: 650; line-height: 1.25; }
   .hero .actions { order: 3; }
   .card, .card-wide { grid-column: span 3; }
   .card-wide .card-media, .card-tall .card-media { height: 230px; }
+  .card-half .card-media { height: 230px; }
   .card-wide:first-child { grid-column: 1 / -1; }
   .card-wide:first-child .card-media { height: clamp(210px, 52vw, 420px); }
   .about .wrap { align-items: start; gap: 32px; }
@@ -221,9 +231,10 @@ h3 { font-size: 1.3rem; font-weight: 650; line-height: 1.25; }
   .actions, .contact-links { display: grid; justify-items: stretch; }
   .hero .actions { grid-template-columns: minmax(0, 1fr); }
   .projects, .about, .contact { padding-block: 52px; }
+  .projects-ai { padding-top: 0; }
   .experience { padding-bottom: 52px; }
   .cards { gap: 28px; margin-top: 28px; }
-  .card, .card-wide { grid-column: 1 / -1; }
+  .card, .card-wide, .card-half { grid-column: 1 / -1; }
   .card .card-media, .card-wide:first-child .card-media { height: 210px; }
   .projects:not(.list) .wrap { grid-template-columns: minmax(0, 1fr); }
   .all-projects { order: 1; justify-content: center; min-height: 52px; margin-top: 32px; border-radius: 8px; background: var(--yellow); color: var(--ink); font-weight: 650; text-decoration: none; }
@@ -234,6 +245,7 @@ h3 { font-size: 1.3rem; font-weight: 650; line-height: 1.25; }
   .list .card .card-media, .list .cards:not(.is-filtered) .card:first-child .card-media { grid-row: 1 / -1; height: 84px; margin: 0; border-radius: 8px; }
   .list .card h2 { grid-row: 2; font-size: 1.1rem; }
   .list .card p { grid-row: 3; font-size: 0.95rem; }
+  .list .ai-label { margin-left: 0; }
   .about .wrap { grid-template-columns: minmax(0, 1fr); }
   .project-dialog { width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; border-radius: 0; }
   .dialog-body { padding: 20px 20px 28px; }

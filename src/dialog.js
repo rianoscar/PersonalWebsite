@@ -123,6 +123,9 @@ export function mountProjectDialog() {
     find("counter").textContent = `${current + 1} of ${projects.length}`;
     find("title").textContent = project.title;
     find("type").textContent = project.type;
+    if (project.ai) {
+      find("type").append(" ", element("span", { className: "ai-label", textContent: project.ai }));
+    }
     find("description").textContent = project.description;
     find("role").textContent = project.role;
     const titleAt = (i) => projects[(i + projects.length) % projects.length].title;

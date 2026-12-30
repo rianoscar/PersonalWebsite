@@ -15,6 +15,7 @@ const filters = [
     label,
     count: projects.filter((project) => project.category === id).length,
   })),
+  { id: "ai", label: "Uses AI", count: projects.filter((project) => project.ai).length },
 ]
   .map(
     ({ id, label, count }) =>
@@ -35,11 +36,12 @@ const coverSources = ({ cover, tallMedia }, first) => {
 const cards = projects
   .map(
     (project, index) => {
-      const { slug, category, alt, title, type } = project;
-      return `<a class="card" href="?project=${slug}" data-project="${slug}" data-category="${category}">
-              <span class="card-media"><img ${coverSources(project, index === 0)} alt="${escape(alt)}"${index ? ' loading="lazy"' : ""} decoding="async"></span>
+      const { slug, category, alt, title, type, ai, coverPosition } = project;
+      const position = coverPosition ? ` style="object-position: ${coverPosition}"` : "";
+      return `<a class="card" href="?project=${slug}" data-project="${slug}" data-category="${category}"${ai ? " data-ai" : ""}>
+              <span class="card-media"><img ${coverSources(project, index === 0)} alt="${escape(alt)}"${index ? ' loading="lazy"' : ""} decoding="async"${position}></span>
               <h2>${escape(title)}</h2>
-              <p>${escape(type)}</p>
+              <p>${escape(type)}${ai ? ` <span class="ai-label">${escape(ai)}</span>` : ""}</p>
             </a>`;
     },
   )

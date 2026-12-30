@@ -1,6 +1,9 @@
 // Single source for project content. The home page, the project list and the
 // studio all read from here.
 
+// Categories say what a project is. AI is not one of them: a project that uses
+// it gets an "ai" label ("AI inside" or "Made with AI") next to its type, and
+// shows up under the separate "Uses AI" filter.
 export const categories = [
   {
     id: "training",
@@ -25,6 +28,14 @@ export const categories = [
   {
     id: "tour",
     label: "Virtual tour",
+  },
+  {
+    id: "games",
+    label: "Games",
+  },
+  {
+    id: "automation",
+    label: "Automation & tools",
   },
 ];
 
@@ -399,6 +410,76 @@ export const projects = [
     ],
     videos: [
     ],
+  },
+  {
+    slug: "kuri-stage-runner",
+    category: "games",
+    ai: "Made with AI",
+    title: "Kuri Stage Runner",
+    type: "Browser game",
+    role: "Game Developer & 3D Artist",
+    cover: "assets/projects/14-kuri-stage-runner/Kuri-1.webp",
+    coverPosition: "left",
+    images: [
+      "assets/projects/14-kuri-stage-runner/Kuri-1.webp",
+      "assets/projects/14-kuri-stage-runner/Kuri-2.webp",
+      "assets/projects/14-kuri-stage-runner/Kuri-3.webp",
+      "assets/projects/14-kuri-stage-runner/Kuri-4.webp",
+      "assets/projects/14-kuri-stage-runner/Kuri-5.webp",
+    ],
+    alt: "Kuri Stage Runner browser game",
+    description: "A three-lane runner with a comic look, set in four worlds inspired by Indonesian streets, with 16 stages to unlock. It began as my Unity prototype and now runs in the browser, with keyboard controls on desktop and swipes on a phone.",
+    contributions: [
+      "Designed Kuri with AI as a brainstorming partner, then modelled the character in Blender.",
+      "Built the original gameplay prototype in Unity.",
+      "Rebuilt the game for the browser with Three.js, using Claude Code as a coding partner.",
+      "Directed the look, pacing and difficulty, and reviewed each phase before moving on.",
+      "Reused Kuri in animated videos and in my Personal Automation Launcher.",
+    ],
+    stack: [
+      "Three.js",
+      "JavaScript",
+      "Vite",
+      "Blender",
+      "Unity",
+      "Claude Code",
+      "Game Design",
+    ],
+    videos: [],
+  },
+  {
+    slug: "personal-automation-launcher",
+    category: "automation",
+    ai: "AI inside",
+    title: "Personal Automation Launcher",
+    type: "Browser extension",
+    role: "Creator & Developer",
+    cover: "assets/projects/15-personal-automation-launcher/Launcher-cover.webp",
+    images: [
+      "assets/projects/15-personal-automation-launcher/Launcher-1.webp",
+      "assets/projects/15-personal-automation-launcher/Launcher-2.webp",
+      "assets/projects/15-personal-automation-launcher/Launcher-3.webp",
+      "assets/projects/15-personal-automation-launcher/Launcher-4.webp",
+    ],
+    alt: "Personal Automation Launcher browser extension",
+    description: "A browser extension that brings my daily digital work into one place. AI and n8n workflows summarise articles and YouTube videos, translate text and help develop content ideas. It can also be used as an isometric room, where Kuri walks to each tool.",
+    contributions: [
+      "Defined the product around my own daily routine and content work.",
+      "Connected the extension to AI through n8n workflows and a local gateway.",
+      "Added tasks, notes, a focus timer, saved references and content planning.",
+      "Directed the isometric room, where Kuri reads, works and sleeps as the day passes.",
+      "Developed it with AI coding assistants, backed by automated tests.",
+    ],
+    stack: [
+      "n8n",
+      "TypeScript",
+      "React",
+      "Three.js",
+      "Chrome Extension",
+      "OpenAI Codex",
+      "Claude Code",
+    ],
+    videos: [],
   },
   {
     slug: "astra-photobooth",
