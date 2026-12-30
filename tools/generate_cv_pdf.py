@@ -165,7 +165,7 @@ def build_pdf():
         Paragraph(
             "Jakarta, Indonesia | rianoscar48@gmail.com | "
             "LinkedIn: linkedin.com/in/rian-oscar-jonathan-b4aa8414a | "
-            "GitLab: gitlab.com/rianoscar48 | Portfolio: rianoscar.dev",
+            "GitLab: gitlab.com/rianoscar48 | Portfolio: rianoscar.netlify.app",
             styles["Contact"],
         ),
     ]
