@@ -1,0 +1,8 @@
+# Overrides the build settings in the Netlify dashboard.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  # Vite 7 needs Node 20.19 or newer
+  NODE_VERSION = "22"
