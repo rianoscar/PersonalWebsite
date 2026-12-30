@@ -1,0 +1,71 @@
+/* Interactive studio page. The canvas fills the window; --room-* keep the room
+   clear of the bar, the area list and the open panel (read by studio/scene.js). */
+.studio-page, .studio-page body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+.studio-canvas { --room-top: 76px; --room-bottom: 122px; --room-side: 0px; position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; }
+.studio-canvas:focus-visible { outline-offset: -4px; }
+
+.studio-bar { position: fixed; inset: 0 0 auto; z-index: 3; display: flex; align-items: center; justify-content: space-between; padding: 12px 24px; pointer-events: none; }
+.studio-bar a { pointer-events: auto; }
+.studio-bar .brand { display: flex; align-items: center; min-height: 46px; padding-inline: 14px; margin-left: -14px; border-radius: 8px; background: var(--yellow); text-decoration: none; }
+.studio-bar .button { min-height: 46px; padding-inline: 18px; background: var(--yellow); }
+.studio-bar .button:hover { background: var(--ink); }
+
+.studio-status { position: fixed; inset: 50% 20px auto; z-index: 1; margin: auto; max-width: 30em; text-align: center; font-size: 1.15rem; font-weight: 600; text-wrap: balance; }
+.studio-status:empty { display: none; }
+
+.studio-labels { position: fixed; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.studio-labels span { position: absolute; left: 0; top: 0; padding: 3px 11px; border-radius: 14px; background: #fff; font-size: 0.95rem; font-weight: 650; white-space: nowrap; box-shadow: 0 0 0 2px var(--ink); will-change: transform; }
+.studio-labels .is-active { z-index: 1; background: var(--ink); color: #fff; }
+
+.studio-dock { position: fixed; inset: auto 0 0; z-index: 2; display: grid; justify-items: center; gap: 10px; padding: 0 20px max(18px, env(safe-area-inset-bottom)); pointer-events: none; }
+.studio-help { font-size: 1rem; font-weight: 550; text-align: center; }
+.studio-areas { display: flex; gap: 8px; max-width: 100%; padding: 4px; pointer-events: auto; }
+.studio-areas a { flex: none; display: flex; align-items: center; min-height: 46px; padding: 0 15px; border: 2px solid var(--ink); border-radius: 23px; background: var(--yellow); font-weight: 650; text-decoration: none; white-space: nowrap; }
+.studio-areas a:hover { background: #fff; }
+.studio-areas a[aria-current] { background: var(--ink); color: #fff; }
+
+.studio-panel { position: fixed; inset: 80px 24px auto auto; z-index: 4; width: 360px; max-height: calc(100dvh - 176px); overflow-y: auto; overscroll-behavior: contain; border-radius: 14px; background: #fff; }
+.studio-panel[hidden] { display: none; }
+.studio-panel > header { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px; background: var(--ink); color: #fff; }
+.studio-panel h2 { font-size: 1.35rem; }
+.studio-panel h2:focus { outline: none; }
+.studio-panel button { flex: none; min-height: 44px; padding: 0 14px; border: 2px solid currentColor; border-radius: 8px; background: none; font-weight: 650; }
+.studio-panel button:hover { background: #fff; color: var(--ink); }
+.studio-panel button:focus-visible { outline-color: var(--yellow); }
+.studio-projects { display: grid; gap: 22px; padding: 20px; }
+.studio-projects a { text-decoration: none; }
+.studio-projects img { width: 100%; height: 180px; margin-bottom: 10px; border-radius: 10px; object-fit: cover; background: #2b303a; }
+.studio-projects h3 { font-size: 1.15rem; }
+.studio-projects a:hover h3 { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+.studio-projects p { color: var(--ink-soft); font-size: 1rem; }
+.has-panel .studio-canvas { --room-side: 384px; }
+.has-panel :is(.studio-labels, .studio-help) { visibility: hidden; }
+
+/* Eight areas do not fit on one row: scroll them sideways. */
+@media (max-width: 1240px) {
+  .studio-dock { padding-inline: 0; }
+  .studio-areas { overflow-x: auto; padding-inline: 20px; scrollbar-width: none; }
+}
+@media (max-width: 860px) {
+  .studio-labels span:not(.is-active) { display: none; }
+  .studio-bar { padding: 8px 16px; }
+}
+/* Phones on their side: the panel takes the full height. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .studio-panel { inset: 8px 8px 8px auto; width: 320px; max-height: none; }
+  .has-panel .studio-canvas { --room-side: 328px; }
+}
+@media (max-width: 860px) and (orientation: portrait) {
+  /* All eight areas in view, instead of a row to scroll */
+  .studio-canvas { --room-bottom: 292px; }
+  .studio-dock { padding-inline: 14px; }
+  .studio-areas { flex-wrap: wrap; justify-content: center; overflow: visible; padding-inline: 0; }
+  .studio-panel { inset: auto 0 0; width: auto; height: 50dvh; max-height: none; border-radius: 14px 14px 0 0; }
+  .studio-projects { gap: 16px; padding: 16px; }
+  .studio-projects a { display: grid; grid-template-columns: 124px minmax(0, 1fr); grid-template-rows: 1fr auto auto 1fr; column-gap: 14px; }
+  .studio-projects img { grid-row: 1 / -1; height: 84px; margin: 0; border-radius: 8px; }
+  .studio-projects h3 { grid-row: 2; }
+  .studio-projects p { grid-row: 3; }
+  .has-panel .studio-canvas { --room-side: 0px; --room-bottom: 50dvh; }
+  .studio-projects .ai-label { margin-left: 0; }
+}
