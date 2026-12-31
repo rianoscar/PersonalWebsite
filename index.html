@@ -8,9 +8,9 @@
       name="description"
       content="Rian Oscar is a Unity and interactive experience developer creating VR training simulations, metaverse platforms, desktop installations, and AR social filters."
     >
-    <meta name="theme-color" content="#0b0d10">
+    <meta name="theme-color" content="#ffdc4a">
 
-    <!-- Update og:url and the og:image / twitter:image URLs to your real domain after deploying. -->
+    <!-- %SITE_URL% is set once, in vite.config.js. -->
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Rian Oscar">
     <meta property="og:title" content="Rian Oscar | Unity & Interactive Experience Developer">
@@ -18,501 +18,186 @@
       property="og:description"
       content="Unity and interactive experience developer creating VR training simulations, metaverse platforms, desktop installations, and AR social filters."
     >
-    <meta property="og:url" content="https://rianoscar.dev/">
-    <meta property="og:image" content="https://rianoscar.dev/assets/portfolio/og-cover.jpg">
+    <meta property="og:url" content="%SITE_URL%/">
+    <meta property="og:image" content="%SITE_URL%/assets/portfolio/og-studio.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="Rian Oscar wearing a VR headset in a portfolio cover composition">
+    <meta property="og:image:alt" content="Rian Oscar, Unity and interactive experience developer, beside an isometric studio of VR and interactive installations">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Rian Oscar | Unity & Interactive Experience Developer">
     <meta
       name="twitter:description"
       content="Unity and interactive experience developer creating VR training simulations, metaverse platforms, desktop installations, and AR social filters."
     >
-    <meta name="twitter:image" content="https://rianoscar.dev/assets/portfolio/og-cover.jpg">
+    <meta name="twitter:image" content="%SITE_URL%/assets/portfolio/og-studio.jpg">
 
     <link rel="icon" href="assets/favicon.ico" sizes="48x48">
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
     <link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32">
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 
-    <link rel="stylesheet" href="styles.css">
-    <script src="script.js" defer></script>
-    <script src="skill-map.js" defer></script>
-    <script src="motion.js" defer></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap">
+    <link rel="stylesheet" href="/src/styles.css">
+    <script type="module" src="/src/main.js"></script>
   </head>
   <body>
-    <header class="site-header" aria-label="Primary navigation">
-      <a class="brand" href="#home" aria-label="Rian Oscar home">
-        <span>Rian Oscar</span>
-      </a>
-      <nav class="nav-links" aria-label="Section navigation">
-        <a href="#projects">Projects</a>
-        <a href="#experience">Experience</a>
-        <a href="#skills">Skills</a>
-        <a href="#contact">Contact</a>
-      </nav>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header" id="top">
+      <div class="wrap">
+        <a class="brand" href="#top">Rian Oscar</a>
+        <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+        <nav id="site-nav" aria-label="Main">
+          <a href="#projects">Projects</a>
+          <a href="#about">About</a>
+          <a href="#experience">Experience</a>
+          <a href="#contact">Contact</a>
+        </nav>
+      </div>
     </header>
 
-    <main>
-      <section class="hero section-shell" id="home">
-        <div class="hero-copy">
-          <p class="eyebrow">Unity Developer / VR / Interactive Tech</p>
-          <h1>Rian Oscar</h1>
-          <p class="hero-text">Unity developer creating VR, interactive, and real-time 3D experiences.</p>
-          <div class="hero-actions" aria-label="Primary actions">
-            <a class="hero-link hero-link-primary" href="#projects">View Projects <span aria-hidden="true">-&gt;</span></a>
-            <a class="hero-link" href="assets/downloads/Rian_Oscar_CV.pdf" download>Download CV <span aria-hidden="true">&darr;</span></a>
+    <main id="main">
+      <section class="hero">
+        <div class="wrap">
+          <div class="hero-copy">
+            <h1>I build VR, interactive and <span class="nowrap">real-time</span> 3D experiences</h1>
+            <p>Unity developer since 2018, working across training simulations, event installations and social AR.</p>
+            <div class="actions">
+              <a class="button button-dark" href="#projects">View projects</a>
+              <a class="button" href="assets/downloads/Rian_Oscar_CV.pdf" download>Download CV</a>
+            </div>
           </div>
-          <dl class="hero-stats" aria-label="Portfolio highlights">
-            <div>
-              <dt>2018</dt>
-              <dd>Building with Unity since</dd>
-            </div>
-            <div>
-              <dt>VR</dt>
-              <dd>Training and simulation</dd>
-            </div>
-            <div>
-              <dt>5.5M+</dt>
-              <dd>TikTok filter views</dd>
-            </div>
-          </dl>
-        </div>
-        <div class="hero-visual" aria-label="Rian Oscar portfolio visual">
-          <img src="assets/portfolio/hero-cover.webp" alt="Rian Oscar wearing a VR headset in a portfolio cover composition">
+          <img class="hero-studio" src="assets/studio/studio.svg" width="1108" height="930" fetchpriority="high" alt="Isometric studio with VR training, a zombie bike game, a metaverse portal, a photobooth, an aquarium wall, a wayfinding kiosk, an AR phone and a work desk">
         </div>
       </section>
 
-      <section class="about section-shell" id="about">
-        <div>
-          <p class="eyebrow">About</p>
-          <h2>Creative developer with production experience across immersive platforms.</h2>
-        </div>
-        <div class="about-grid">
-          <p>
-            As a Unity developer, I create interactive applications and game-like
-            experiences for desktop, mobile, and VR platforms. My work spans
-            metaverse products, VR training templates, touchscreen installations,
-            Kinect-powered event games, and social AR filters.
-          </p>
-          <p>
-            I work comfortably with C#, gameplay systems, 3D asset integration,
-            animation, API integration, local databases, and optimization. I enjoy
-            projects where technical logic, visual feedback, and user interaction
-            need to feel like one coherent experience.
-          </p>
-        </div>
-      </section>
-
-      <section class="work-index section-shell" id="projects">
-        <div class="section-heading compact-heading">
-          <p class="eyebrow">Work Index</p>
-          <h2>Thirteen projects, one interaction at a time.</h2>
-        </div>
-        <div class="project-index-layout">
-          <div class="project-index-list" aria-label="Project index">
-            <button class="project-index-item is-active" type="button" data-project-index="0" aria-pressed="true">
-              <span class="project-number">01</span>
-              <span class="project-index-copy">
-                <span class="project-type">Virtual Reality &amp; Desktop</span>
-                <strong>Virtual Training V.2</strong>
-              </span>
-              <span class="project-arrow" aria-hidden="true">&rarr;</span>
-            </button>
-            <button class="project-index-item" type="button" data-project-index="1" aria-pressed="false">
-              <span class="project-number">02</span>
-              <span class="project-index-copy">
-                <span class="project-type">Website</span>
-                <strong>SPBU Virtual Tour</strong>
-              </span>
-              <span class="project-arrow" aria-hidden="true">&rarr;</span>
-            </button>
-            <button class="project-index-item" type="button" data-project-index="2" aria-pressed="false">
-              <span class="project-number">03</span>
-              <span class="project-index-copy">
-                <span class="project-type">Website &amp; Mobile</span>
-                <strong>Cosmize</strong>
-              </span>
-              <span class="project-arrow" aria-hidden="true">&rarr;</span>
-            </button>
-            <button class="project-index-item" type="button" data-project-index="3" aria-pressed="false">
-              <span class="project-number">04</span>
-              <span class="project-index-copy">
-                <span class="project-type">Virtual Reality &amp; Desktop</span>
-                <strong>Virtual Training V.1</strong>
-              </span>
-              <span class="project-arrow" aria-hidden="true">&rarr;</span>
-            </button>
-            <button class="project-index-item" type="button" data-project-index="4" aria-pressed="false">
-              <span class="project-number">05</span>
-              <span class="project-index-copy">
-                <span class="project-type">Desktop &amp; Mobile</span>
-                <strong>Ransverse</strong>
-              </span>
-              <span class="project-arrow" aria-hidden="true">&rarr;</span>
-            </button>
-            <button class="project-index-item" type="button" data-project-index="5" aria-pressed="false">
-              <span class="project-number">06</span>
-              <span class="project-index-copy">
-                <span class="project-type">Mobile</span>
-                <strong>TikTok &amp; Instagram Filter</strong>
-              </span>
-              <span class="project-arrow" aria-hidden="true">&rarr;</span>
-            </button>
-            <button class="project-index-item" type="button" data-project-index="6" aria-pressed="false">
-              <span class="project-number">07</span>
-              <span class="project-index-copy">
-                <span class="project-type">Desktop</span>
-                <strong>Astra Wayfinding</strong>
-              </span>
-              <span class="project-arrow" aria-hidden="true">&rarr;</span>
-            </button>
-            <button class="project-index-item" type="button" data-project-index="7" aria-pressed="false">
-              <span class="project-number">08</span>
-              <span class="project-index-copy">
-                <span class="project-type">Desktop</span>
-                <strong>Astra Kinect Photobooth</strong>
-              </span>
-              <span class="project-arrow" aria-hidden="true">&rarr;</span>
-            </button>
-            <button class="project-index-item" type="button" data-project-index="8" aria-pressed="false">
-              <span class="project-number">09</span>
-              <span class="project-index-copy">
-                <span class="project-type">Desktop</span>
-                <strong>Virtual Aquarium</strong>
-              </span>
-              <span class="project-arrow" aria-hidden="true">&rarr;</span>
-            </button>
-            <button class="project-index-item" type="button" data-project-index="9" aria-pressed="false">
-              <span class="project-number">10</span>
-              <span class="project-index-copy">
-                <span class="project-type">Virtual Reality</span>
-                <strong>WiroSableng VR Experience</strong>
-              </span>
-              <span class="project-arrow" aria-hidden="true">&rarr;</span>
-            </button>
-            <button class="project-index-item" type="button" data-project-index="10" aria-pressed="false">
-              <span class="project-number">11</span>
-              <span class="project-index-copy">
-                <span class="project-type">Virtual Reality</span>
-                <strong>Fire Safety VR Training</strong>
-              </span>
-              <span class="project-arrow" aria-hidden="true">&rarr;</span>
-            </button>
-            <button class="project-index-item" type="button" data-project-index="11" aria-pressed="false">
-              <span class="project-number">12</span>
-              <span class="project-index-copy">
-                <span class="project-type">Virtual Reality</span>
-                <strong>Vtuber VR Research</strong>
-              </span>
-              <span class="project-arrow" aria-hidden="true">&rarr;</span>
-            </button>
-            <button class="project-index-item" type="button" data-project-index="12" aria-pressed="false">
-              <span class="project-number">13</span>
-              <span class="project-index-copy">
-                <span class="project-type">Virtual Reality</span>
-                <strong>Zombike</strong>
-              </span>
-              <span class="project-arrow" aria-hidden="true">&rarr;</span>
-            </button>
+      <section class="projects" id="projects" aria-labelledby="projects-title">
+        <div class="wrap">
+          <h2 id="projects-title">Selected projects</h2>
+          <a class="all-projects" href="projects.html">See all %PROJECT_COUNT% projects</a>
+          <div class="cards">
+          <a class="card card-wide" href="?project=virtual-training-v2" data-project="virtual-training-v2">
+            <span class="card-media"><img src="assets/projects/08-virtual-training-v2/VMT-V2-1.webp" srcset="assets/projects-small/960/08-virtual-training-v2/VMT-V2-1.webp 960w, assets/projects/08-virtual-training-v2/VMT-V2-1.webp 1600w" sizes="(max-width: 860px) 100vw, 760px" alt="Virtual Training V.2 project preview" loading="lazy" decoding="async"></span>
+            <h3>Virtual Training V.2</h3>
+            <p>Virtual Reality &amp; Desktop</p>
+          </a>
+          <a class="card card-tall" href="?project=ar-filters" data-project="ar-filters">
+            <span class="card-media"><img src="assets/projects/06-social-ar-filters/TiktokFilter1.webp" alt="TikTok and Instagram interactive AR filter examples" loading="lazy" decoding="async" style="object-position: center 40%"></span>
+            <h3>TikTok &amp; Instagram Filter</h3>
+            <p>Mobile, 5.5M+ views</p>
+          </a>
+          <a class="card card-small" href="?project=wirosableng" data-project="wirosableng">
+            <span class="card-media"><img src="assets/projects/10-wirosableng-vr-experience/WiroSableng-2.webp" srcset="assets/projects-small/960/10-wirosableng-vr-experience/WiroSableng-2.webp 960w, assets/projects/10-wirosableng-vr-experience/WiroSableng-2.webp 1600w" sizes="(max-width: 600px) 100vw, (max-width: 860px) 50vw, 410px" alt="Player in a VR headset fighting enemies in the WiroSableng forest" loading="lazy" decoding="async"></span>
+            <h3>WiroSableng VR Experience</h3>
+            <p>Virtual Reality</p>
+          </a>
+          <a class="card card-small" href="?project=astra-wayfinding" data-project="astra-wayfinding">
+            <span class="card-media"><img src="assets/projects/04-astra-wayfinding/AstraPathfinding1.webp" srcset="assets/projects-small/960/04-astra-wayfinding/AstraPathfinding1.webp 960w, assets/projects/04-astra-wayfinding/AstraPathfinding1.webp 1600w" sizes="(max-width: 600px) 100vw, (max-width: 860px) 50vw, 410px" alt="Astra Wayfinding interactive desktop kiosk application" loading="lazy" decoding="async"></span>
+            <h3>Astra Wayfinding</h3>
+            <p>Desktop</p>
+          </a>
+          <a class="card card-small" href="?project=cosmize" data-project="cosmize">
+            <span class="card-media"><img src="assets/projects/02-cosmize/Cosmize1.webp" srcset="assets/projects-small/960/02-cosmize/Cosmize1.webp 960w, assets/projects/02-cosmize/Cosmize1.webp 1600w" sizes="(max-width: 600px) 100vw, (max-width: 860px) 50vw, 410px" alt="Cosmize metaverse platform with avatars and social spaces" loading="lazy" decoding="async"></span>
+            <h3>Cosmize</h3>
+            <p>Website &amp; Mobile</p>
+          </a>
+          <a class="card card-tall" href="?project=astra-photobooth" data-project="astra-photobooth">
+            <span class="card-media"><img src="assets/projects/05-astra-kinect-photobooth/AstraPhotobooth1.webp" alt="Astra Kinect Photobooth interactive installation screenshots" loading="lazy" decoding="async"></span>
+            <h3>Astra Kinect Photobooth</h3>
+            <p>Desktop</p>
+          </a>
+          <a class="card card-wide" href="?project=spbu-virtual-tour" data-project="spbu-virtual-tour">
+            <span class="card-media"><img src="assets/projects/09-virtual-tour-spbu-pertamina/SPBU-1.webp" srcset="assets/projects-small/960/09-virtual-tour-spbu-pertamina/SPBU-1.webp 960w, assets/projects/09-virtual-tour-spbu-pertamina/SPBU-1.webp 1600w" sizes="(max-width: 600px) 100vw, (max-width: 860px) 50vw, 410px" alt="SPBU Virtual Tour web experience preview" loading="lazy" decoding="async"></span>
+            <h3>SPBU Virtual Tour</h3>
+            <p>Website</p>
+          </a>
           </div>
-
-          <button class="project-index-preview" type="button" data-project-preview aria-label="Open Virtual Training V.2 project details">
-            <span class="project-preview-bar">
-              <span>Click to open</span>
-              <span aria-hidden="true">&nearr;</span>
-            </span>
-            <img data-project-preview-image src="assets/projects/08-virtual-training-v2/VMT-V2-1.webp" alt="Virtual Training V.2 project preview">
-          </button>
-        </div>
-        <nav class="project-pagination" aria-label="Project index pages">
-          <button class="project-page-node is-active" type="button" data-project-page="0" aria-label="Show project page 1" aria-current="page" title="Page 1"></button>
-          <button class="project-page-node" type="button" data-project-page="1" aria-label="Show project page 2" title="Page 2"></button>
-          <button class="project-page-node" type="button" data-project-page="2" aria-label="Show project page 3" title="Page 3"></button>
-        </nav>
-      </section>
-
-      <section class="experience section-shell" id="experience">
-        <div class="section-heading compact-heading">
-          <p class="eyebrow">Experience</p>
-          <h2>Building interactive worlds since 2018.</h2>
-        </div>
-        <div class="timeline" aria-label="Work experience timeline">
-          <article>
-            <span>2018 - 2019</span>
-            <h3>OmniVR</h3>
-            <p>Unity development for VR and interactive experiences.</p>
-          </article>
-          <article>
-            <span>2019 - 2020</span>
-            <h3>Unictive</h3>
-            <p>Interactive desktop, Kinect, touchscreen, and event applications.</p>
-          </article>
-          <article>
-            <span>2020 - 2022</span>
-            <h3>Segaris Media Teknologi</h3>
-            <p>VR training templates, simulation systems, 3D content, and Unity tooling.</p>
-          </article>
-          <article>
-            <span>2022 - 2024</span>
-            <h3>Shinta VR</h3>
-            <p>Metaverse, multiplayer, VR, cross-platform, and immersive product development.</p>
-          </article>
-          <article>
-            <span>2024 - Jun 2026</span>
-            <h3>Segaris Media Teknologi, Freelance</h3>
-            <p>Continued development of Segaris' existing VR Training project.</p>
-          </article>
-          <article class="current-role">
-            <span class="current-label">Current</span>
-            <span>2024 - Present</span>
-            <h3>Independent Freelance</h3>
-            <ul class="experience-projects">
-              <li>Web-based virtual tour tool for gas station environments using krpano.</li>
-              <li>A separate confidential VR Training project, currently in development.</li>
-            </ul>
-          </article>
         </div>
       </section>
 
-      <section class="skills skill-map-section section-shell" id="skills">
-        <div class="section-heading compact-heading">
-          <p class="eyebrow">Skill Map</p>
-          <h2>Core strengths. Connected by design.</h2>
-        </div>
-        <div class="skill-map" aria-label="Interactive experience development skill map">
-          <svg class="skill-map-links" aria-hidden="true">
-            <path data-skill-link="creative" pathLength="1"></path>
-            <path data-skill-link="technical" pathLength="1"></path>
-            <path data-skill-link="tools" pathLength="1"></path>
-            <path data-skill-link="platforms" pathLength="1"></path>
-            <path data-skill-link="interaction" pathLength="1"></path>
-            <circle data-skill-node="creative" r="5"></circle>
-            <circle data-skill-node="creative-core" r="5"></circle>
-            <circle data-skill-node="technical" r="5"></circle>
-            <circle data-skill-node="technical-core" r="5"></circle>
-            <circle data-skill-node="tools" r="5"></circle>
-            <circle data-skill-node="tools-core" r="5"></circle>
-            <circle data-skill-node="platforms" r="5"></circle>
-            <circle data-skill-node="platforms-core" r="5"></circle>
-            <circle data-skill-node="interaction" r="5"></circle>
-            <circle data-skill-node="interaction-core" r="5"></circle>
-          </svg>
-          <article class="skill-cluster skill-creative">
-            <div class="skill-cluster-header">
-              <svg class="skill-icon" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M9 18h6"></path><path d="M10 22h4"></path>
-                <path d="M15.1 14c.2-.6.7-1.1 1.2-1.5A6 6 0 1 0 7.7 12.5c.5.4 1 1 1.2 1.5"></path>
-              </svg>
-              <h3>Creative Direction</h3>
-            </div>
-            <ul>
-              <li>Concept development</li>
-              <li>Interaction design</li>
-              <li>Visual feedback</li>
-            </ul>
-          </article>
-          <article class="skill-cluster skill-technical">
-            <div class="skill-cluster-header">
-              <svg class="skill-icon" viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="12" cy="12" r="3"></circle>
-                <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6v.2h-4V21a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1L4.2 17l.1-.1a1.7 1.7 0 0 0 .3-1.9A1.7 1.7 0 0 0 3 14H2.8v-4H3a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9L4.2 7 7 4.2l.1.1a1.7 1.7 0 0 0 1.9.3A1.7 1.7 0 0 0 10 3V2.8h4V3a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1L19.8 7l-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.6 1h.2v4H21a1.7 1.7 0 0 0-1.6 1Z"></path>
-              </svg>
-              <h3>Technical Foundation</h3>
-            </div>
-            <ul>
-              <li>C#</li>
-              <li>Real-time systems</li>
-              <li>UI flows</li>
-              <li>Optimization</li>
-            </ul>
-          </article>
-          <article class="skill-cluster skill-tools">
-            <div class="skill-cluster-header">
-              <svg class="skill-icon" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="m8 9-4 3 4 3"></path><path d="m16 9 4 3-4 3"></path><path d="m14 5-4 14"></path>
-              </svg>
-              <h3>Development Tools</h3>
-            </div>
-            <ul>
-              <li>Unity</li>
-              <li>Effect House</li>
-              <li>Spark AR</li>
-              <li>krpano</li>
-            </ul>
-          </article>
-          <article class="skill-core">
-            <svg class="skill-core-icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path>
-              <path d="m3.3 7 8.7 5 8.7-5"></path><path d="M12 22V12"></path>
-            </svg>
-            <h3>Interactive Experience Development</h3>
-            <p>Creative direction + technical execution</p>
-          </article>
-          <article class="skill-cluster skill-platforms">
-            <div class="skill-cluster-header">
-              <svg class="skill-icon" viewBox="0 0 24 24" aria-hidden="true">
-                <rect x="2" y="3" width="20" height="14" rx="1"></rect><path d="M8 21h8"></path><path d="M12 17v4"></path>
-              </svg>
-              <h3>Deployment Platforms</h3>
-            </div>
-            <ul>
-              <li>Desktop</li>
-              <li>VR</li>
-              <li>Mobile</li>
-              <li>Web</li>
-            </ul>
-          </article>
-          <article class="skill-cluster skill-interaction">
-            <div class="skill-cluster-header">
-              <svg class="skill-icon" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M9 11V6a2 2 0 0 1 4 0v4"></path><path d="M13 10V5a2 2 0 0 1 4 0v6"></path>
-                <path d="M17 11V8a2 2 0 0 1 4 0v6c0 4.4-3.6 8-8 8h-1.3a6 6 0 0 1-4.2-1.8L3.6 16a2 2 0 0 1 2.8-2.8L9 15.8"></path>
-              </svg>
-              <h3>Interaction Modalities</h3>
-            </div>
-            <ul>
-              <li>VR interaction</li>
-              <li>Touchscreen</li>
-              <li>Kinect body tracking</li>
-              <li>Mouse + keyboard</li>
-            </ul>
-          </article>
-        </div>
-        <div class="ai-workflow">
-          <p>AI-Augmented Workflow</p>
-          <span>Ideation</span>
-          <span>Rapid prototyping</span>
-          <span>Coding assistance</span>
-          <span>Research</span>
-          <span>Iteration</span>
+      <section class="projects projects-ai" id="ai" aria-labelledby="ai-title">
+        <div class="wrap">
+          <div class="section-intro">
+            <h2 id="ai-title">AI projects</h2>
+            <p>Personal projects where AI works inside the product, or helped me make it.</p>
+          </div>
+          <div class="cards">
+            <a class="card" href="?project=telegram-finance-assistant" data-project="telegram-finance-assistant">
+              <span class="card-media"><img src="assets/projects/16-telegram-finance-assistant/Finance-1.webp" srcset="assets/projects-small/400/16-telegram-finance-assistant/Finance-1.webp 400w, assets/projects-small/960/16-telegram-finance-assistant/Finance-1.webp 960w, assets/projects/16-telegram-finance-assistant/Finance-1.webp 1600w" sizes="(max-width: 860px) 100vw, 370px" alt="Telegram chat where a voice note and a photo of a receipt become saved transactions" loading="lazy" decoding="async"></span>
+              <h3>Telegram Finance Assistant</h3>
+              <p>Telegram bot <span class="ai-label">AI inside</span></p>
+            </a>
+            <a class="card" href="?project=kuri-stage-runner" data-project="kuri-stage-runner">
+              <span class="card-media"><img src="assets/projects/14-kuri-stage-runner/Kuri-1.webp" srcset="assets/projects-small/400/14-kuri-stage-runner/Kuri-1.webp 400w, assets/projects-small/960/14-kuri-stage-runner/Kuri-1.webp 960w, assets/projects/14-kuri-stage-runner/Kuri-1.webp 1600w" sizes="(max-width: 600px) 100vw, (max-width: 860px) 50vw, 370px" alt="Kuri, a blue robot turtle, on the game menu in front of a sunny Indonesian street" loading="lazy" decoding="async" style="object-position: left"></span>
+              <h3>Kuri Stage Runner</h3>
+              <p>Browser game <span class="ai-label">Made with AI</span></p>
+            </a>
+            <a class="card" href="?project=personal-automation-launcher" data-project="personal-automation-launcher">
+              <span class="card-media"><img src="assets/projects/15-personal-automation-launcher/Launcher-cover.webp" srcset="assets/projects-small/400/15-personal-automation-launcher/Launcher-cover.webp 400w, assets/projects-small/960/15-personal-automation-launcher/Launcher-cover.webp 960w, assets/projects/15-personal-automation-launcher/Launcher-cover.webp 1600w" sizes="(max-width: 600px) 100vw, (max-width: 860px) 50vw, 370px" alt="Isometric brick room with desks, screens and Kuri standing on a red rug" loading="lazy" decoding="async"></span>
+              <h3>Personal Automation Launcher</h3>
+              <p>Browser extension <span class="ai-label">AI inside</span></p>
+            </a>
+          </div>
         </div>
       </section>
 
-      <section class="contact section-shell" id="contact">
-        <div>
-          <p class="eyebrow">Contact</p>
-          <h2>Let's build something interactive.</h2>
-          <p>
-            I am open to Unity, VR, interactive installation, metaverse, and
-            creative technology roles.
-          </p>
+      <section class="about" id="about" aria-labelledby="about-title">
+        <div class="wrap">
+          <img src="assets/portfolio/hero-cover.webp" width="736" height="900" loading="lazy" decoding="async" alt="Portrait of Rian Oscar with a VR headset resting on top of the head">
+          <div class="about-copy">
+            <h2 id="about-title">Creative developer across immersive platforms</h2>
+            <p>I create interactive applications and game-like experiences for desktop, mobile and VR: metaverse products, VR training, touchscreen installations, Kinect-powered event games and social AR filters.</p>
+            <p>I enjoy projects where technical logic, visual feedback and user interaction need to feel like one coherent experience.</p>
+            <dl class="skills">
+              <div><dt>Tools</dt><dd>Unity, C#, Effect House, Spark AR, krpano</dd></div>
+              <div><dt>Platforms</dt><dd>VR, desktop, mobile, web</dd></div>
+              <div><dt>Interaction</dt><dd>VR controllers, touchscreen, Kinect body tracking</dd></div>
+              <div><dt>Strengths</dt><dd>Interaction design, real-time systems, UI flows, optimization</dd></div>
+              <div><dt>AI and automation</dt><dd>n8n workflows, Gemini, rapid prototyping, coding assistance</dd></div>
+            </dl>
+          </div>
         </div>
-        <div class="contact-panel">
-          <a href="mailto:rianoscar48@gmail.com">rianoscar48@gmail.com</a>
-          <a href="https://www.linkedin.com/in/rian-oscar-jonathan-b4aa8414a">LinkedIn</a>
-          <a href="https://gitlab.com/rianoscar48">GitLab</a>
-          <a href="https://www.instagram.com/rianoscar">Instagram</a>
-          <a href="https://www.tiktok.com/@rianoscr">TikTok</a>
+      </section>
+
+      <section class="experience" id="experience" aria-labelledby="experience-title">
+        <div class="wrap">
+          <h2 id="experience-title">Experience</h2>
+          <ol>
+            <li><span>2024 to present</span><h3>Independent freelance</h3><p>Web-based virtual tours for gas station environments using krpano, and a separate confidential VR training project.</p></li>
+            <li><span>2024 to June 2026</span><h3>Segaris Media Teknologi, freelance</h3><p>Continued development of Segaris' existing VR training project.</p></li>
+            <li><span>2022 to 2024</span><h3>Shinta VR</h3><p>Metaverse, multiplayer, VR, cross-platform and immersive product development.</p></li>
+            <li><span>2020 to 2022</span><h3>Segaris Media Teknologi</h3><p>VR training templates, simulation systems, 3D content and Unity tooling.</p></li>
+            <li><span>2019 to 2020</span><h3>Unictive</h3><p>Interactive desktop, Kinect, touchscreen and event applications.</p></li>
+            <li><span>2018 to 2019</span><h3>OmniVR</h3><p>Unity development for VR and interactive experiences.</p></li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="contact" id="contact" aria-labelledby="contact-title">
+        <div class="wrap">
+          <div>
+            <h2 id="contact-title">Let's build something interactive</h2>
+            <p>Open to Unity, VR, interactive installation, metaverse and creative technology roles.</p>
+          </div>
+          <div class="contact-links">
+            <a class="button button-dark" href="mailto:rianoscar48@gmail.com">rianoscar48@gmail.com</a>
+            <ul>
+              <li><a href="https://www.linkedin.com/in/rian-oscar-jonathan-b4aa8414a">LinkedIn</a></li>
+              <li><a href="https://gitlab.com/rianoscar48">GitLab</a></li>
+              <li><a href="https://www.instagram.com/rianoscar">Instagram</a></li>
+              <li><a href="https://www.tiktok.com/@rianoscr">TikTok</a></li>
+            </ul>
+          </div>
         </div>
       </section>
     </main>
 
-    <dialog class="project-dialog" id="project-dialog" aria-labelledby="dialog-project-title">
-      <div class="project-dialog-shell">
-        <header class="project-dialog-header">
-          <p class="project-dialog-counter" data-dialog-counter>Project 01 / 13</p>
-          <button class="dialog-close" type="button" data-dialog-close aria-label="Close project details" title="Close">
-            <span aria-hidden="true">&times;</span>
-          </button>
-        </header>
-        <div class="project-dialog-grid">
-          <div class="project-dialog-media">
-            <div class="project-gallery-stage">
-              <img data-dialog-image src="assets/projects/08-virtual-training-v2/VMT-V2-1.webp" alt="Virtual Training V.2 project preview">
-              <iframe
-                data-dialog-video-frame
-                title=""
-                src=""
-                loading="lazy"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                allowfullscreen
-                hidden
-              ></iframe>
-              <button class="gallery-arrow gallery-arrow-previous" type="button" data-gallery-previous aria-label="Show previous media" title="Previous media">
-                <span aria-hidden="true">&larr;</span>
-              </button>
-              <button class="gallery-arrow gallery-arrow-next" type="button" data-gallery-next aria-label="Show next media" title="Next media">
-                <span aria-hidden="true">&rarr;</span>
-              </button>
-              <span class="project-gallery-counter" data-gallery-counter>01 / 04</span>
-            </div>
-            <div class="project-gallery-thumbnails" data-gallery-thumbnails aria-label="Project media gallery"></div>
-          </div>
-          <article class="project-dialog-copy">
-            <p class="project-kicker" data-dialog-type>Virtual Reality &amp; Desktop</p>
-            <h2 id="dialog-project-title" data-dialog-title>Virtual Training V.2</h2>
-            <div class="project-dialog-tabs" role="tablist" aria-label="Project information" data-dialog-tabs>
-              <button
-                id="dialog-tab-overview"
-                class="project-dialog-tab is-active"
-                type="button"
-                role="tab"
-                aria-selected="true"
-                aria-controls="dialog-panel-overview"
-                data-dialog-tab="overview"
-              >
-                Overview
-              </button>
-              <button
-                id="dialog-tab-contributions"
-                class="project-dialog-tab"
-                type="button"
-                role="tab"
-                aria-selected="false"
-                aria-controls="dialog-panel-contributions"
-                tabindex="-1"
-                data-dialog-tab="contributions"
-              >
-                My Contribution <span data-dialog-contribution-count>(0)</span>
-              </button>
-            </div>
-            <div class="project-dialog-tab-panels">
-              <section
-                id="dialog-panel-overview"
-                class="project-dialog-tab-panel"
-                role="tabpanel"
-                aria-labelledby="dialog-tab-overview"
-                data-dialog-panel="overview"
-              >
-                <p class="project-dialog-description" data-dialog-description></p>
-              </section>
-              <section
-                id="dialog-panel-contributions"
-                class="project-dialog-tab-panel project-contributions"
-                role="tabpanel"
-                aria-labelledby="dialog-tab-contributions"
-                data-dialog-panel="contributions"
-                hidden
-              >
-                <ul data-dialog-contributions></ul>
-              </section>
-            </div>
-            <dl class="project-dialog-meta">
-              <div>
-                <dt>Role</dt>
-                <dd data-dialog-role>Unity Developer</dd>
-              </div>
-              <div>
-                <dt>Stack</dt>
-                <dd>
-                  <ul class="project-stack" data-dialog-stack></ul>
-                </dd>
-              </div>
-            </dl>
-            <nav class="project-dialog-nav" aria-label="Project navigation">
-              <button type="button" data-project-previous aria-label="Show previous project">&larr; Previous</button>
-              <button type="button" data-project-next aria-label="Show next project">Next &rarr;</button>
-            </nav>
-          </article>
-        </div>
-      </div>
-    </dialog>
-
     <footer class="site-footer">
-      <p>(c) 2026 Rian Oscar. Unity & Interactive Experience Developer.</p>
-      <a href="#home">Back to top</a>
+      <div class="wrap">
+        <p>© 2026 Rian Oscar</p>
+        <a href="#top">Back to top</a>
+      </div>
     </footer>
   </body>
 </html>

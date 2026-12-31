@@ -6,6 +6,7 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
 from reportlab.platypus import (
+    CondPageBreak,
     SimpleDocTemplate,
     Paragraph,
     Spacer,
@@ -26,8 +27,10 @@ def bullet(text, styles):
     return Paragraph(f"- {clean(text)}", styles["Bullet"])
 
 
-def section(title, styles):
+def section(title, styles, min_space=0):
     return [
+        # Move the heading to the next page when its first entry would not fit below it.
+        CondPageBreak(min_space),
         Spacer(1, 5),
         Paragraph(clean(title.upper()), styles["Section"]),
         Spacer(1, 3),
@@ -36,8 +39,11 @@ def section(title, styles):
 
 def role(company, title, dates, bullets, styles):
     items = [
-        Paragraph(f"<b>{clean(company)}</b> - {clean(title)}", styles["RoleTitle"]),
-        Paragraph(clean(dates), styles["Dates"]),
+        Paragraph(
+            f"<b>{clean(company)}</b> - {clean(title)} "
+            f'<font color="#555555">| <i>{clean(dates)}</i></font>',
+            styles["RoleTitle"],
+        ),
         Spacer(1, 1.5),
     ]
     items.extend(bullet(item, styles) for item in bullets)
@@ -165,7 +171,7 @@ def build_pdf():
         Paragraph(
             "Jakarta, Indonesia | rianoscar48@gmail.com | "
             "LinkedIn: linkedin.com/in/rian-oscar-jonathan-b4aa8414a | "
-            "GitLab: gitlab.com/rianoscar48 | Portfolio: rianoscar.dev",
+            "GitLab: gitlab.com/rianoscar48 | Portfolio: rianoscar.netlify.app",
             styles["Contact"],
         ),
     ]
@@ -266,7 +272,7 @@ def build_pdf():
     for item in experiences:
         story.append(role(*item, styles))
 
-    story.extend(section("Selected Projects", styles))
+    story.extend(section("Selected Projects", styles, min_space=45 * mm))
     projects = [
         (
             "Virtual Training",
@@ -334,6 +340,42 @@ def build_pdf():
         ),
     ]
     for item in projects:
+        story.append(project(*item, styles))
+
+    story.extend(section("AI & Automation Projects", styles, min_space=30 * mm))
+    ai_projects = [
+        (
+            "Telegram Finance Assistant",
+            "Creator & Developer",
+            "A Telegram bot that turns messages, voice notes, and receipt photos into categorized spending records.",
+            [
+                "Built the n8n workflow, with Gemini reading each message and PostgreSQL storing the records.",
+                "Added Indonesian money slang, a confirmation step before saving, and daily and monthly reports.",
+            ],
+            "n8n, Google Gemini, Telegram Bot API, PostgreSQL, Docker",
+        ),
+        (
+            "Kuri Stage Runner",
+            "Game Developer & 3D Artist",
+            "A three-lane browser runner with 16 stages across four worlds inspired by Indonesian streets.",
+            [
+                "Modeled the character in Blender and built the original gameplay prototype in Unity.",
+                "Rebuilt the game for the browser with Three.js, using Claude Code as a coding partner.",
+            ],
+            "Three.js, JavaScript, Vite, Blender, Unity, Claude Code",
+        ),
+        (
+            "Personal Automation Launcher",
+            "Creator & Developer",
+            "A browser extension that brings daily tasks, notes, content planning, and AI tools into one place.",
+            [
+                "Connected AI through n8n workflows to summarize articles and videos, translate text, and develop ideas.",
+                "Developed it with AI coding assistants, backed by automated tests.",
+            ],
+            "n8n, TypeScript, React, Three.js, Chrome Extension, OpenAI Codex, Claude Code",
+        ),
+    ]
+    for item in ai_projects:
         story.append(project(*item, styles))
 
     story.extend(section("Education", styles))
