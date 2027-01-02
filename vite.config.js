@@ -47,6 +47,12 @@ const cards = projects
   )
   .join("\n            ");
 
+// The studio's areas are the categories. Without JavaScript or WebGL they are
+// links to the filtered list.
+const areas = categories
+  .map(({ id, label }) => `<a href="projects.html?category=${id}" data-area="${id}">${escape(label)}</a>`)
+  .join("\n          ");
+
 // The project list is written into the HTML at build time from
 // src/projects.js, so it is there without JavaScript and never drifts from it.
 const projectList = {
@@ -57,6 +63,7 @@ const projectList = {
       html
         .replace("<!-- project-filters -->", () => filters)
         .replace("<!-- project-cards -->", () => cards)
+        .replace("<!-- studio-areas -->", () => areas)
         .replaceAll("%SITE_URL%", siteUrl)
         .replaceAll("%PROJECT_COUNT%", String(projects.length)),
   },
@@ -72,6 +79,6 @@ export default defineConfig({
     emptyOutDir: true,
     // Keep build output out of dist/assets/, which mirrors public/assets/.
     assetsDir: "build",
-    rollupOptions: { input: ["index.html", "projects.html"] },
+    rollupOptions: { input: ["index.html", "projects.html", "studio.html"] },
   },
 });
